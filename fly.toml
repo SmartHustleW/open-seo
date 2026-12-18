@@ -16,10 +16,11 @@ primary_region = "ord"
   ALLOWED_HOST = "openseo-internal.fly.dev"
   OPENSEO_TELEMETRY_DISABLED = "1"
 
-# Local D1 database, KV and other Workers state.
+# Local D1 database, KV and other Workers state. Only state/: the build
+# writes .wrangler/deploy/ into the image, which a mount there would hide.
 [mounts]
   source = "openseo_data"
-  destination = "/app/.wrangler"
+  destination = "/app/.wrangler/state"
   initial_size = "1gb"
 
 [http_service]
