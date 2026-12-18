@@ -4,7 +4,7 @@
 # DATAFORSEO_API_KEY, and optionally OPENROUTER_API_KEY, CONTEXT_API_KEY,
 # GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_MAPS_API_KEY.
 app = "openseo-internal"
-primary_region = "sin"
+primary_region = "ord"
 
 [build]
   dockerfile = "deploy/fly/Dockerfile"
@@ -20,6 +20,7 @@ primary_region = "sin"
 [mounts]
   source = "openseo_data"
   destination = "/app/.wrangler"
+  initial_size = "1gb"
 
 [http_service]
   internal_port = 3001
@@ -36,6 +37,7 @@ primary_region = "sin"
     method = "GET"
     path = "/api/health"
 
+# Smallest size that runs steadily: the app uses about 1 GB at idle.
 [[vm]]
-  size = "shared-cpu-2x"
+  size = "shared-cpu-1x"
   memory = "2gb"
