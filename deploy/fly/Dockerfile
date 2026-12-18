@@ -23,7 +23,9 @@ ENV VITE_OPENSEO_LEGACY_DOCKER=true \
     VITE_SHOW_DEVTOOLS=false \
     AUTH_MODE=password
 
-RUN pnpm run build && \
+# `pnpm run build` without its final tsc --noEmit: CI already type-checks,
+# and the image only needs the bundles.
+RUN pnpm build:report-widgets && pnpm exec vite build && \
     env | grep -E '^(VITE_|AUTH_MODE|BYPASS_EMAIL_VERIFICATION|POSTHOG_PUBLIC_KEY|POSTHOG_HOST|TURNSTILE_SITE_KEY|POSTHOG_SOURCEMAPS)' | sort | sha256sum | cut -d' ' -f1 | tr -d '\n' > dist/.openseo-build-env
 
 EXPOSE 3001

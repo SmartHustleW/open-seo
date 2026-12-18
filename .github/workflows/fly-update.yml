@@ -31,7 +31,7 @@ jobs:
       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       FLY_APP: openseo-internal
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -62,6 +62,8 @@ jobs:
 
       - name: Deploy
         if: steps.current.outputs.skip != 'true'
+        timeout-minutes: 30
         run: |
           echo "Deploying upstream ${{ steps.merge.outputs.upstream }} as ${{ steps.merge.outputs.label }}"
-          flyctl deploy --remote-only --ha=false --image-label "${{ steps.merge.outputs.label }}"
+          # Build on this runner: Fly's remote builder stalled on this image.
+          flyctl deploy --local-only --ha=false --image-label "${{ steps.merge.outputs.label }}"
