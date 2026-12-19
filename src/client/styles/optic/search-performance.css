@@ -257,6 +257,47 @@
   color: var(--o-ink-3);
 }
 
+.o-area-search-performance .sp-breakdown {
+  display: grid;
+  gap: 8px;
+  padding: 16px var(--sp-pad, var(--o-pad));
+  box-shadow: inset 0 1px 0 var(--o-line);
+  color: var(--o-ink-2);
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+}
+.o-area-search-performance .sp-breakdown-head,
+.o-area-search-performance .sp-breakdown-values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  font-variant-numeric: tabular-nums;
+}
+.o-area-search-performance .sp-breakdown-head {
+  justify-content: space-between;
+}
+.o-area-search-performance .sp-breakdown .sp-num-change {
+  margin-inline-start: 4px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.o-area-search-performance .sp-breakdown summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: var(--o-t-xs);
+  color: var(--o-ink-2);
+  line-height: 24px;
+}
+.o-area-search-performance .sp-breakdown summary:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.o-area-search-performance .sp-breakdown .o-ghost {
+  margin-block: 6px;
+  height: 8px;
+}
+
 .o-area-search-performance .sp-chart-wrap {
   padding: 16px var(--o-pad) var(--o-pad);
   box-shadow: inset 0 1px 0 var(--o-line);
@@ -427,7 +468,7 @@
 /* Rows from the previous filters stay while the next ones load, dimmed. */
 .o-area-search-performance
   [data-stale]
-  :is(.sp-tiles, .sp-chart-wrap, .o-tbl, .sp-tab-note, .o-msg) {
+  :is(.sp-tiles, .sp-chart-wrap, .sp-breakdown, .o-tbl, .sp-tab-note, .o-msg) {
   opacity: 0.5;
   transition: opacity 160ms;
 }

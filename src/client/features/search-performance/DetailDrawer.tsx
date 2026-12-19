@@ -20,6 +20,7 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { safeHttpUrl } from "@/shared/safe-url";
 import type { getSearchPerformanceDetail } from "@/serverFunctions/searchPerformance";
 import { useSaveQueriesAsKeywords } from "./actions";
+import { ClickBreakdownLoading } from "./ClickBreakdown";
 import { Performance } from "./Performance";
 import {
   displayKey,
@@ -96,6 +97,7 @@ function DetailLoading() {
         </div>
         <span className="o-ghost sp-chart-ghost" />
       </div>
+      <ClickBreakdownLoading />
     </div>
   );
 }

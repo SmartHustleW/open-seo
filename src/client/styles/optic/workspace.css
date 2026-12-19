@@ -872,7 +872,7 @@ a.o-btn {
   padding: 24px var(--o-pad) 8px;
 }
 .o-ws-gcard-start .o-ws-gcard-head h2 {
-  flex: none;
+  flex: 0 1 auto;
   font-size: var(--o-t-md);
   line-height: 22px;
 }
