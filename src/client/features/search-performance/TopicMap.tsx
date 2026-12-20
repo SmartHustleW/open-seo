@@ -12,6 +12,7 @@ import { AuditStatus } from "@/shared/audit-status";
 import { safeHostname } from "@/shared/safe-url";
 import { AUDIT_ROWS_MAX_PAGE_SIZE } from "@/types/schemas/audit";
 import { buildTopicMap } from "./buildTopicMap";
+import { CompetitorMap } from "./CompetitorMap";
 import { PageLink, type OpportunityRow } from "./SearchPerformanceColumns";
 import type { DetailSelection } from "./searchPerformanceQueries";
 
@@ -278,6 +279,7 @@ export function TopicMap({
           </p>
         </details>
       </div>
+      <CompetitorMap projectId={projectId} rows={rows} />
       {visible.map((topic, i) => (
         <TopicTree
           key={topic.id}

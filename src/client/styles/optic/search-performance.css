@@ -1285,3 +1285,89 @@
     column-gap: 8px;
   }
 }
+
+.o-area-search-performance .sp-domain-comparison {
+  box-shadow: inset 0 1px 0 var(--o-line);
+  padding: 12px var(--o-pad);
+}
+.o-area-search-performance .sp-domain-comparison > summary {
+  color: var(--o-accent-text);
+  font-weight: 600;
+}
+.o-area-search-performance .sp-compare-form,
+.o-area-search-performance .sp-compare-info,
+.o-area-search-performance .sp-evidence-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-block: 10px;
+  min-width: 0;
+}
+.o-area-search-performance .sp-compare-line,
+.o-area-search-performance .sp-compare-line label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+}
+.o-area-search-performance .sp-compare-line strong {
+  margin-inline-end: auto;
+}
+.o-area-search-performance .sp-compare-line .o-field {
+  flex: 1 1 155px;
+  max-width: 320px;
+}
+.o-area-search-performance .sp-compare-line > span {
+  min-width: 0;
+  max-width: 100%;
+}
+.o-area-search-performance .sp-compare-line .sp-page-link {
+  max-width: min(300px, 100%);
+}
+.o-area-search-performance .sp-compare-info {
+  border-top: 1px solid var(--o-line);
+  padding-top: 12px;
+}
+.o-area-search-performance .sp-compare-topic > summary {
+  padding-inline: 0;
+}
+.o-area-search-performance .sp-compare-items {
+  margin-inline-start: calc(var(--o-lead-ic) / 2);
+  border-inline-start: 1px solid var(--o-line-2);
+  padding-inline-start: calc(var(--o-lead-ic) / 2 + var(--o-lead-gap));
+}
+.o-area-search-performance .sp-compare-item {
+  padding-block: 8px;
+}
+.o-area-search-performance .sp-compare-item + .sp-compare-item {
+  border-top: 1px solid var(--o-line);
+}
+.o-area-search-performance .sp-compare-item p {
+  margin-block: 5px;
+}
+.o-area-search-performance .sp-compare-item [data-review="true"] {
+  color: var(--o-warn);
+}
+.o-area-search-performance .sp-evidence-tools,
+.o-area-search-performance .sp-compare-form p {
+  font-size: var(--o-t-xs);
+}
+.o-area-search-performance .sp-evidence-tools :is(a, summary) {
+  color: var(--o-accent-text);
+}
+.o-area-search-performance .sp-evidence-tools ol {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+}
+.o-area-search-performance .sp-outline input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.o-area-search-performance .sp-outline [data-level="H2"] {
+  padding-inline-start: 12px;
+}
+.o-area-search-performance .sp-outline [data-level="H3"] {
+  padding-inline-start: 24px;
+}
