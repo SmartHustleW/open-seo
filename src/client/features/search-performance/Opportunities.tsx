@@ -22,6 +22,7 @@ import {
   opportunityColumns,
   type OpportunityRow,
 } from "./SearchPerformanceColumns";
+import { TopicMap } from "./TopicMap";
 import type { DetailSelection } from "./searchPerformanceQueries";
 import {
   ErrorStrip,
@@ -47,6 +48,7 @@ function opportunityValue(row: OpportunityRow, field: string) {
 /** Queries whose best-ranking page sits in the chosen position band, ready to
  *  save or track. */
 export function Opportunities({
+  projectId,
   query,
   positionRange,
   onResetPositionRange,
@@ -61,6 +63,7 @@ export function Opportunities({
   current,
   onOpen,
 }: {
+  projectId: string;
   query: OpportunitiesQuery;
   positionRange: OpportunityPositionRange;
   onResetPositionRange: () => void;
@@ -79,14 +82,14 @@ export function Opportunities({
     field: "priority",
     dir: "desc",
   });
-  const [view, setView] = useState<"list" | "topic">("list");
+  const [view, setView] = useState<"list" | "topic" | "map">("list");
   const columns = useMemo(() => opportunityColumns(view === "topic"), [view]);
   const data = query.data?.connected ? query.data : null;
   const rows = useMemo(() => data?.rows ?? [], [data]);
   const hasMore = data?.hasMore ?? false;
   const sorted = useMemo(() => {
     const ordered = sortRows(rows, sort, opportunityValue);
-    if (view === "list") return ordered;
+    if (view !== "topic") return ordered;
     // Keep the selected sort within topics and rank topics by their first row.
     const topics = new Map<string, OpportunityRow[]>();
     for (const row of ordered) {
@@ -212,12 +215,13 @@ export function Opportunities({
             {overlapCount === 1 ? "page overlap" : "page overlaps"}
           </p>
         </div>
-        <Seg<"list" | "topic">
+        <Seg<"list" | "topic" | "map">
           label="Keyword grouping"
           value={view}
           options={[
             { value: "list", label: "List" },
             { value: "topic", label: "By topic" },
+            { value: "map", label: "Topic map" },
           ]}
           onChange={(next) => {
             setView(next);
@@ -225,36 +229,44 @@ export function Opportunities({
           }}
         />
       </div>
-      <div className="sp-research-grid">
-        <DataGrid
-          label="Opportunities"
-          columns={columns}
-          rows={pageRows}
-          getRowId={(row) => row.query}
-          sort={sort}
-          onSort={(field) => {
-            setSort((currentSort) => nextSort(currentSort, field));
-            onPage(1);
-          }}
-          selection={{ selected, onChange: onSelectedChange }}
-          currentRowId={current?.dimension === "query" ? current.key : null}
-          onRowOpen={(row) => onOpen({ dimension: "query", key: row.query })}
-        />
-      </div>
-      <Footer
-        range={
-          pageCount > 1
-            ? `${fmtInt(start + 1)}–${fmtInt(start + pageRows.length)} of ${totalLabel} opportunities`
-            : hasMore
-              ? `Top ${fmtInt(rows.length)} opportunities`
-              : `${fmtInt(rows.length)} ${rows.length === 1 ? "opportunity" : "opportunities"}`
-        }
-        pageSize={pageSize}
-        onPageSize={onPageSize}
-        showSizes={rows.length > SEARCH_PERFORMANCE_PAGE_SIZES[0]}
-        pager={<Pager page={page} pageCount={pageCount} onPage={onPage} />}
-        busy={query.isFetching && !query.isPending}
-      />
+      {view === "map" ? (
+        <TopicMap projectId={projectId} rows={rows} onOpen={onOpen} />
+      ) : (
+        <>
+          <div className="sp-research-grid">
+            <DataGrid
+              label="Opportunities"
+              columns={columns}
+              rows={pageRows}
+              getRowId={(row) => row.query}
+              sort={sort}
+              onSort={(field) => {
+                setSort((currentSort) => nextSort(currentSort, field));
+                onPage(1);
+              }}
+              selection={{ selected, onChange: onSelectedChange }}
+              currentRowId={current?.dimension === "query" ? current.key : null}
+              onRowOpen={(row) =>
+                onOpen({ dimension: "query", key: row.query })
+              }
+            />
+          </div>
+          <Footer
+            range={
+              pageCount > 1
+                ? `${fmtInt(start + 1)}–${fmtInt(start + pageRows.length)} of ${totalLabel} opportunities`
+                : hasMore
+                  ? `Top ${fmtInt(rows.length)} opportunities`
+                  : `${fmtInt(rows.length)} ${rows.length === 1 ? "opportunity" : "opportunities"}`
+            }
+            pageSize={pageSize}
+            onPageSize={onPageSize}
+            showSizes={rows.length > SEARCH_PERFORMANCE_PAGE_SIZES[0]}
+            pager={<Pager page={page} pageCount={pageCount} onPage={onPage} />}
+            busy={query.isFetching && !query.isPending}
+          />
+        </>
+      )}
     </>
   );
 }

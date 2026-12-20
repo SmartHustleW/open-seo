@@ -360,6 +360,7 @@ export function SearchPerformancePage({
                   onOpen={setDetail}
                 />
                 <Results
+                  projectId={projectId}
                   stale={stale}
                   hasQueries={hasQueries}
                   showPosition={showPosition}
