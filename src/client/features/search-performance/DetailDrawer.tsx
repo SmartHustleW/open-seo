@@ -21,8 +21,10 @@ import { safeHttpUrl } from "@/shared/safe-url";
 import type { getSearchPerformanceDetail } from "@/serverFunctions/searchPerformance";
 import { useSaveQueriesAsKeywords } from "./actions";
 import { ClickBreakdownLoading } from "./ClickBreakdown";
+import { OpportunityInsight } from "./OpportunityInsight";
 import { Performance } from "./Performance";
 import {
+  type OpportunityRow,
   displayKey,
   formatCount,
   formatPosition,
@@ -252,6 +254,7 @@ function DrawerContent({
   filterInput,
   hasQueries,
   showPosition,
+  opportunities,
   periodLabel,
 }: {
   projectId: string;
@@ -259,6 +262,7 @@ function DrawerContent({
   filterInput: FilterInput;
   hasQueries: boolean;
   showPosition: boolean;
+  opportunities: OpportunityRow[];
   periodLabel: string;
 }) {
   const [trail, setTrail] = useState<DetailSelection[]>([]);
@@ -266,6 +270,9 @@ function DrawerContent({
   const previous =
     trail.length > 1 ? trail.at(-2) : trail.length === 1 ? selection : null;
   const isPage = shown.dimension === "page";
+  const opportunity = isPage
+    ? undefined
+    : opportunities.find((row) => row.query === shown.key);
   const href = isPage ? safeHttpUrl(shown.key) : null;
 
   return (
@@ -320,6 +327,7 @@ function DrawerContent({
         </SheetTitle>
       </header>
       <div className="sp-drawer-body">
+        {opportunity ? <OpportunityInsight row={opportunity} /> : null}
         <DetailBody
           // A fresh chart per item, so its metric toggles start over.
           key={`${shown.dimension}:${shown.key}`}
@@ -344,6 +352,7 @@ export function DetailDrawer({
   filterInput,
   hasQueries,
   showPosition,
+  opportunities,
   periodLabel,
   onClose,
 }: {
@@ -352,6 +361,7 @@ export function DetailDrawer({
   filterInput: FilterInput;
   hasQueries: boolean;
   showPosition: boolean;
+  opportunities: OpportunityRow[];
   /** "Last 28 days" */
   periodLabel: string;
   onClose: () => void;
@@ -384,6 +394,7 @@ export function DetailDrawer({
             filterInput={filterInput}
             hasQueries={hasQueries}
             showPosition={showPosition}
+            opportunities={opportunities}
             periodLabel={periodLabel}
           />
         ) : null}

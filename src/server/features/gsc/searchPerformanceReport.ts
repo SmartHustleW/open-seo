@@ -1,4 +1,5 @@
 import { sort } from "remeda";
+import { researchOpportunities } from "./opportunityResearch";
 import type { GscSearchAnalyticsRow } from "@/server/lib/gscClient";
 import {
   resolveOpportunityPositionRange,
@@ -28,7 +29,7 @@ type SearchPerformanceDimensionRow = {
   position: number;
 };
 
-type StrikingDistanceRow = {
+export type StrikingDistanceRow = {
   query: string;
   page: string;
   clicks: number;
@@ -125,18 +126,25 @@ export function bestPagePerQuery(
 export function buildStrikingDistanceRows(
   rows: GscSearchAnalyticsRow[],
   options: OpportunityPositionRange = {},
-): { rows: StrikingDistanceRow[]; hasMore: boolean } {
+) {
   const { minPosition, maxPosition } = resolveOpportunityPositionRange(options);
+  const bestPages = bestPagePerQuery(rows);
   const matched = sort(
-    bestPagePerQuery(rows).filter(
+    bestPages.filter(
       (row) =>
+        row.impressions > 0 &&
         (minPosition === undefined || row.position >= minPosition) &&
         (maxPosition === undefined || row.position <= maxPosition),
     ),
-    (a, b) => b.impressions - a.impressions,
+    // Stable topic representatives when Google changes the order of tied rows.
+    (a, b) => b.impressions - a.impressions || a.query.localeCompare(b.query),
   );
   return {
-    rows: matched.slice(0, STRIKING_DISTANCE_ROW_LIMIT),
+    rows: researchOpportunities(
+      matched.slice(0, STRIKING_DISTANCE_ROW_LIMIT),
+      bestPages,
+      rows,
+    ),
     hasMore: matched.length > STRIKING_DISTANCE_ROW_LIMIT,
   };
 }

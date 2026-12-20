@@ -1,5 +1,5 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
-import type { GridColumn } from "@/client/components/optic";
+import { IntentLabel, type GridColumn } from "@/client/components/optic";
 import { safeHttpUrl } from "@/shared/safe-url";
 import type {
   getSearchPerformanceOpportunities,
@@ -166,30 +166,66 @@ export function dimensionColumns(
   ];
 }
 
-export function opportunityColumns(): GridColumn<OpportunityRow>[] {
+function researchNote(row: OpportunityRow, grouped: boolean) {
+  if (grouped) return row.topic === row.query ? "Topic lead" : row.topic;
+  if (row.lowCtr && row.overlap) return "Low CTR · Overlap";
+  if (row.lowCtr) return "Low CTR";
+  if (row.overlap) return "Page overlap";
+  if (row.peerCtr === null || row.ctr === null) return "No CTR baseline";
+  return row.ctr > row.peerCtr ? "Above peer CTR" : "Near peer CTR";
+}
+
+export function opportunityColumns(
+  grouped = false,
+): GridColumn<OpportunityRow>[] {
   return [
     {
       id: "query",
       header: "Query",
-      width: "minmax(140px, 1fr)",
+      width: "minmax(110px, 1fr)",
       cell: (row) => (
-        <span className="sp-key" title={row.query}>
-          {row.query}
+        <span className="sp-research-key">
+          <span className="sp-key" title={row.query}>
+            {row.query}
+          </span>
+          <span className="sp-research-note" title={researchNote(row, grouped)}>
+            <span className="sp-mobile-position">
+              #{formatPosition(row.position)} ·{" "}
+            </span>
+            {researchNote(row, grouped)}
+          </span>
         </span>
       ),
+    },
+    {
+      id: "priority",
+      header: "Priority",
+      width: "86px",
+      align: "end",
+      sortable: true,
+      help: "Review score out of 100 based on reach, position and CTR gap. Open a query to see the evidence.",
+      cell: (row) => <b>{row.priority}</b>,
+    },
+    {
+      id: "intent",
+      header: "Est. intent",
+      width: "144px",
+      hideBelow: 940,
+      cell: (row) => <IntentLabel intent={row.intent} />,
     },
     {
       id: "page",
       header: "Page to improve",
       width: "minmax(160px, 0.9fr)",
-      hideBelow: 720,
+      hideBelow: 800,
       help: "Your best-ranking page for the query",
       cell: (row) => <PageLink url={row.page} />,
     },
     {
       id: "impressions",
       header: "Impressions",
-      width: "104px",
+      width: "116px",
+      hideBelow: 470,
       align: "end",
       sortable: true,
       cell: (row) => formatCount(row.impressions),
@@ -200,13 +236,23 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
       width: "88px",
       align: "end",
       sortable: true,
-      hideBelow: 520,
+      hideBelow: 650,
       cell: (row) => formatCount(row.clicks),
+    },
+    {
+      id: "ctr",
+      header: "CTR",
+      width: "80px",
+      align: "end",
+      sortable: true,
+      hideBelow: 560,
+      cell: (row) => (row.ctr === null ? "–" : formatCtr(row.ctr)),
     },
     {
       id: "position",
       header: "Position",
-      width: "84px",
+      width: "88px",
+      hideBelow: 440,
       align: "end",
       sortable: true,
       help: "Average position in Google's results. Lower is better: 1 is the top result.",

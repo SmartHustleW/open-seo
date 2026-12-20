@@ -5,6 +5,7 @@ import {
   DataGrid,
   fmtInt,
   Pager,
+  Seg,
   type GridSort,
 } from "@/client/components/optic";
 import type { getSearchPerformanceOpportunities } from "@/serverFunctions/searchPerformance";
@@ -36,6 +37,8 @@ export type OpportunitiesQuery = UseQueryResult<
 >;
 
 function opportunityValue(row: OpportunityRow, field: string) {
+  if (field === "priority") return row.priority;
+  if (field === "ctr") return row.ctr;
   if (field === "clicks") return row.clicks;
   if (field === "position") return row.position;
   return row.impressions;
@@ -73,17 +76,26 @@ export function Opportunities({
   onOpen: (selection: DetailSelection) => void;
 }) {
   const [sort, setSort] = useState<GridSort>({
-    field: "impressions",
+    field: "priority",
     dir: "desc",
   });
-  const columns = useMemo(() => opportunityColumns(), []);
+  const [view, setView] = useState<"list" | "topic">("list");
+  const columns = useMemo(() => opportunityColumns(view === "topic"), [view]);
   const data = query.data?.connected ? query.data : null;
   const rows = useMemo(() => data?.rows ?? [], [data]);
   const hasMore = data?.hasMore ?? false;
-  const sorted = useMemo(
-    () => sortRows(rows, sort, opportunityValue),
-    [rows, sort],
-  );
+  const sorted = useMemo(() => {
+    const ordered = sortRows(rows, sort, opportunityValue);
+    if (view === "list") return ordered;
+    // Keep the selected sort within topics and rank topics by their first row.
+    const topics = new Map<string, OpportunityRow[]>();
+    for (const row of ordered) {
+      const group = topics.get(row.topic);
+      if (group) group.push(row);
+      else topics.set(row.topic, [row]);
+    }
+    return Array.from(topics.values()).flat();
+  }, [rows, sort, view]);
   const customRange = !isDefaultOpportunityPositionRange(positionRange);
   const rangeLabel = formatPositionBand(positionRange);
 
@@ -179,6 +191,8 @@ export function Opportunities({
     );
   }
 
+  const topicCount = new Set(rows.map((row) => row.topic)).size;
+  const overlapCount = rows.filter((row) => row.overlap).length;
   const totalLabel = hasMore
     ? `top ${fmtInt(rows.length)}`
     : fmtInt(rows.length);
@@ -186,24 +200,47 @@ export function Opportunities({
   return (
     <>
       {error}
-      <p className="sp-tab-note">
-        Queries where your best page ranks{" "}
-        {formatPositionBandProse(positionRange)}.
-      </p>
-      <DataGrid
-        label="Opportunities"
-        columns={columns}
-        rows={pageRows}
-        getRowId={(row) => row.query}
-        sort={sort}
-        onSort={(field) => {
-          setSort((currentSort) => nextSort(currentSort, field));
-          onPage(1);
-        }}
-        selection={{ selected, onChange: onSelectedChange }}
-        currentRowId={current?.dimension === "query" ? current.key : null}
-        onRowOpen={(row) => onOpen({ dimension: "query", key: row.query })}
-      />
+      <div className="sp-tab-note sp-research-head">
+        <div>
+          <h3 className="o-sub-title">
+            Keyword research{hasMore ? " · Top 100 by impressions" : ""}
+          </h3>
+          <p>
+            Best page ranks {formatPositionBandProse(positionRange)} ·{" "}
+            {topicCount} {topicCount === 1 ? "topic" : "topics"} ·{" "}
+            {rows.filter((row) => row.lowCtr).length} low CTR · {overlapCount}{" "}
+            {overlapCount === 1 ? "page overlap" : "page overlaps"}
+          </p>
+        </div>
+        <Seg<"list" | "topic">
+          label="Keyword grouping"
+          value={view}
+          options={[
+            { value: "list", label: "List" },
+            { value: "topic", label: "By topic" },
+          ]}
+          onChange={(next) => {
+            setView(next);
+            onPage(1);
+          }}
+        />
+      </div>
+      <div className="sp-research-grid">
+        <DataGrid
+          label="Opportunities"
+          columns={columns}
+          rows={pageRows}
+          getRowId={(row) => row.query}
+          sort={sort}
+          onSort={(field) => {
+            setSort((currentSort) => nextSort(currentSort, field));
+            onPage(1);
+          }}
+          selection={{ selected, onChange: onSelectedChange }}
+          currentRowId={current?.dimension === "query" ? current.key : null}
+          onRowOpen={(row) => onOpen({ dimension: "query", key: row.query })}
+        />
+      </div>
       <Footer
         range={
           pageCount > 1

@@ -563,6 +563,60 @@
   font-size: var(--o-t-xs);
   line-height: 18px;
 }
+.o-area-search-performance .sp-research-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 52px;
+}
+.o-area-search-performance .sp-research-head h3,
+.o-area-search-performance .sp-opportunity h3 {
+  color: var(--o-ink);
+}
+.o-area-search-performance .sp-research-grid {
+  --o-row: 52px;
+  container-type: inline-size;
+}
+.o-area-search-performance .sp-mobile-position {
+  display: none;
+}
+@container (width < 440px) {
+  .o-area-search-performance .sp-mobile-position {
+    display: inline;
+  }
+}
+.o-area-search-performance .sp-opportunity .sp-page-link svg {
+  opacity: 1;
+}
+.o-area-search-performance .sp-page-evidence {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  color: var(--o-ink-3);
+}
+.o-area-search-performance .sp-research-key {
+  display: grid;
+  line-height: 18px;
+}
+.o-area-search-performance .sp-research-note {
+  font-size: var(--o-t-xs);
+  color: var(--o-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.o-area-search-performance .sp-opportunity {
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.o-area-search-performance .sp-opportunity .sp-page-link {
+  vertical-align: bottom;
+  color: var(--o-ink);
+  white-space: nowrap;
+}
+.o-area-search-performance .sp-opportunity details p {
+  margin-top: 8px;
+}
 .o-area-search-performance .sp-pos-btn {
   gap: 5px;
 }

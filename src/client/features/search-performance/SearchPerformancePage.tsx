@@ -398,6 +398,7 @@ export function SearchPerformancePage({
       <DetailDrawer
         projectId={projectId}
         selection={detail}
+        opportunities={opportunities}
         filterInput={filterInput}
         hasQueries={hasQueries}
         showPosition={showPosition}
