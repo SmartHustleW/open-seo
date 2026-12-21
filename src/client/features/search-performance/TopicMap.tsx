@@ -16,6 +16,7 @@ import { BriefContext, ContentBriefButton } from "./ContentBrief";
 import { AddTasksButton } from "./AgentQueue";
 import { buildContentBrief } from "@/shared/editorial/buildContentBrief";
 import { CompetitorMap } from "./CompetitorMap";
+import { SemanticButton } from "./SemanticAnalysis";
 import { PageLink, type OpportunityRow } from "./SearchPerformanceColumns";
 import type { DetailSelection } from "./searchPerformanceQueries";
 
@@ -227,6 +228,18 @@ export function TopicMap({
               <Switch checked={gapsOnly} onCheckedChange={setGapsOnly} />
             </label>
           ) : null}
+          <SemanticButton
+            key={JSON.stringify([projectId, audit?.id, property])}
+            disabled={!!pending}
+            map={{
+              topics: visible,
+              property,
+              range,
+              auditDate: pages.data ? date : null,
+              pages: pages.data?.rows ?? [],
+              total: pages.data?.totalCount ?? 0,
+            }}
+          />
           <AddTasksButton
             property={property}
             count={visible.length}

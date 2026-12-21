@@ -14,7 +14,8 @@ type Query = Pick<
   | "position"
   | "peerCtr"
   | "lowCtr"
->;
+> &
+  Partial<Pick<OpportunityRow, "overlap">>;
 
 type Page = {
   url: string;

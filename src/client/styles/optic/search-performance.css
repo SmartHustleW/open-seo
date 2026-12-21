@@ -1659,3 +1659,213 @@
   color: var(--o-accent-text);
   cursor: pointer;
 }
+
+.o-dialog.sp-sem {
+  max-height: calc(100dvh - 36px);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.sp-sem .o-dialog-main {
+  gap: 12px;
+}
+.sp-sem-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--o-hover);
+  border-radius: var(--o-r-ctl);
+  padding: 14px 0;
+}
+.sp-sem-metrics div {
+  padding-inline: 16px;
+  display: grid;
+  gap: 6px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+}
+.sp-sem-metrics div + div {
+  border-inline-start: 1px solid var(--o-line-2);
+}
+.sp-sem-metrics b {
+  font-size: var(--o-t-xl);
+  line-height: 1.1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--o-ink);
+}
+.sp-sem-metrics div:first-child b {
+  color: var(--o-accent-text);
+}
+.sp-sem-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 4px 10px 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--o-ink-2);
+}
+.sp-sem-body > * {
+  flex-shrink: 0;
+}
+.sp-sem-body b {
+  color: var(--o-ink);
+  font-weight: 600;
+}
+.sp-sem-body p,
+.sp-sem-input,
+.sp-sem-entity {
+  font-size: var(--o-t-xs);
+  line-height: 1.55;
+}
+.sp-sem-head,
+.sp-sem-entity,
+.sp-sem-input,
+.sp-sem-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.sp-sem-head,
+.sp-sem-entity {
+  justify-content: space-between;
+}
+.sp-sem-entity > button {
+  margin-right: auto;
+}
+.sp-sem-head span {
+  font-size: var(--o-t-xs);
+  font-variant-numeric: tabular-nums;
+}
+.sp-sem-finding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--o-line);
+}
+.sp-sem .sp-page-link,
+.sp-sem-body button,
+.sp-sem summary {
+  cursor: pointer;
+  color: var(--o-accent-text);
+  text-align: left;
+}
+.sp-sem-body button {
+  font-weight: 600;
+}
+.sp-sem .sp-page-link {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  vertical-align: bottom;
+}
+.sp-sem .sp-page-link span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-sem .sp-page-link svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 1;
+}
+.sp-sem-body :is(button, a):hover {
+  text-decoration: underline;
+}
+.sp-sem :is(.sp-sem-body, input, summary, select, button):focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+.sp-sem [data-evidence="On page"] {
+  color: var(--o-good);
+}
+.sp-sem [data-evidence="Possible gap"],
+.sp-sem-risk {
+  color: var(--o-warn);
+}
+.sp-sem-input {
+  border-top: 1px solid var(--o-line);
+  padding-top: 10px;
+}
+.sp-sem-input .sp-import-label {
+  margin: 0;
+}
+.sp-sem-input details[open] {
+  flex-basis: 100%;
+  max-height: 130px;
+  overflow: auto;
+}
+.sp-sem-input pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sp-sem-form input {
+  min-width: 0;
+  flex: 1;
+  background: var(--o-hover);
+  border-radius: var(--o-r-sm);
+  padding: 7px 10px;
+  color: var(--o-ink);
+}
+.sp-sem-tree {
+  margin-left: 6px;
+  border-left: 1px solid var(--o-line-2);
+}
+.sp-sem-tree > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: center;
+  position: relative;
+  padding: 6px 0 6px 20px;
+}
+.sp-sem-tree > div::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  border-top: 1px solid var(--o-line-2);
+}
+.sp-sem-edges {
+  background: var(--o-hover);
+  padding: 10px;
+  border-radius: var(--o-r-sm);
+}
+.sp-sem-help p,
+.sp-sem-input details p {
+  margin: 6px 0;
+}
+@media (max-width: 660px) {
+  .o-dialog.sp-sem {
+    padding: 16px;
+    gap: 10px;
+  }
+  .sp-sem .o-dialog-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sp-sem-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+    padding: 10px 0;
+  }
+  .sp-sem-metrics div:nth-child(3) {
+    border: 0;
+  }
+  .sp-sem-metrics div {
+    gap: 2px;
+  }
+  .sp-sem-tree > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .sp-sem .sp-brief-controls label {
+    flex-basis: 100%;
+  }
+}

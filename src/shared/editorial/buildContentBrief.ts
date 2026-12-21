@@ -3,6 +3,8 @@ import { inferIntent } from "@/shared/queryTopics";
 import { safeHostname, safeHttpUrl } from "@/shared/safe-url";
 import { subject, type buildTopicMap } from "./buildTopicMap";
 import type { compareDomains } from "./compareDomains";
+import type { Analysis } from "./semanticAnalysis";
+import { reviewNotes } from "./semanticBrief";
 import { briefGuidance } from "./briefGuidance";
 
 type Topic = ReturnType<typeof buildTopicMap>[number];
@@ -19,6 +21,7 @@ export type BriefMap = {
   topics: Topic[];
   range: { startDate: string; endDate: string };
   auditDate: string | null;
+  analysis?: Analysis;
 };
 
 function matchTopic(map: BriefMap, comparison: Comparison) {
@@ -73,6 +76,28 @@ function assignment(
   };
 }
 
+function briefLinks(
+  analysis: Analysis | undefined,
+  topic: Topic | undefined,
+  pillar: string | null,
+) {
+  const links = new Map<string, string>();
+  if (analysis) {
+    for (const link of analysis.links) links.set(link.to, link.anchor);
+  } else if (pillar && topic)
+    for (const [url, anchor] of topic.links) {
+      const destination = address(url);
+      if (
+        destination &&
+        destination !== pillar &&
+        new URL(destination).origin === new URL(pillar).origin &&
+        !links.has(destination)
+      )
+        links.set(destination, anchor);
+    }
+  return links;
+}
+
 export function buildContentBrief(
   map: BriefMap,
   target: BriefTarget,
@@ -84,6 +109,8 @@ export function buildContentBrief(
   const comparison = "comparison" in target ? target.comparison : undefined;
   const topic =
     "topic" in target ? target.topic : matchTopic(map, target.comparison);
+  const analysis =
+    topic && map.analysis?.topicId === topic.id ? map.analysis : undefined;
   const branches = topic?.branches ?? [];
   const items = comparison?.topic.items ?? [];
   const unique = new Map<string, string>();
@@ -227,8 +254,8 @@ export function buildContentBrief(
               "%"
             : null,
           address(row.key),
-          status,
-          address(row.alternative),
+          analysis && row.status !== "Technical check" ? null : status,
+          !analysis && address(row.alternative),
         ]
           .filter(Boolean)
           .join(" · ");
@@ -268,6 +295,8 @@ export function buildContentBrief(
       }),
     ]);
   }
+  if (analysis)
+    add(t("Semantic review", "语义核查"), reviewNotes(analysis, zh));
   const guides = Array.from(outline.values());
   add(t("Proposed outline", "建议大纲"), [
     "H1 · " + primary,
@@ -285,18 +314,7 @@ export function buildContentBrief(
     t("FAQ candidates", "常见问题候选"),
     guides.map((guide) => guide.faq),
   );
-  const links = new Map<string, string>();
-  if (pillar && topic)
-    for (const [url, anchor] of topic.links) {
-      const destination = address(url);
-      if (
-        destination &&
-        destination !== pillar &&
-        new URL(destination).origin === new URL(pillar).origin &&
-        !links.has(destination)
-      )
-        links.set(destination, anchor);
-    }
+  const links = briefLinks(analysis, topic, pillar);
   add(
     t("Internal links to verify", "内链与锚文本核查"),
     links.size
