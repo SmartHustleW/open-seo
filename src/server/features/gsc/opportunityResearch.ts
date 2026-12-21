@@ -1,33 +1,6 @@
-import { topicFor, type Topic } from "@/shared/queryTopics";
-import type { KeywordIntent } from "@/types/keywords";
+import { inferIntent, topicFor, type Topic } from "@/shared/queryTopics";
 import type { GscSearchAnalyticsRow } from "@/server/lib/gscClient";
 import type { StrikingDistanceRow } from "./searchPerformanceReport";
-
-// These are query wording hints. Never substitute them for provider intent
-// when saving a keyword or acquiring paid metrics.
-function inferIntent(text: string): KeywordIntent {
-  if (/\b(log ?in|sign in|official site|dashboard)\b|登录|登陆|官网/.test(text))
-    return "navigational";
-  if (
-    /\b(how|what|why|when|where|tutorial|guide)\b|如何|怎么|什么|教程|指南/.test(
-      text,
-    )
-  )
-    return "informational";
-  if (
-    /\b(buy|order|book now|download|subscribe|coupon)\b|购买|下载|订阅|优惠券/.test(
-      text,
-    )
-  )
-    return "transactional";
-  if (
-    /\b(best|top|vs|versus|compare|comparison|reviews?|alternatives?|pricing|prices?)\b|最好|最佳|推荐|对比|测评|价格/.test(
-      text,
-    )
-  )
-    return "commercial";
-  return "unknown";
-}
 
 type Cohort = { count: number; impressions: number; clicks: number };
 

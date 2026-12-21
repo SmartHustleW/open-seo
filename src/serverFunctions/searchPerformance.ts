@@ -246,10 +246,13 @@ export const getSearchPerformanceOpportunities = createServerFn({
         rowLimit: GSC_API_MAX_ROW_LIMIT,
       });
 
-      return buildStrikingDistanceRows(queryPages.rows, {
-        minPosition: data.minPosition,
-        maxPosition: data.maxPosition,
-      });
+      return {
+        range: { startDate, endDate },
+        ...buildStrikingDistanceRows(queryPages.rows, {
+          minPosition: data.minPosition,
+          maxPosition: data.maxPosition,
+        }),
+      };
     });
   });
 

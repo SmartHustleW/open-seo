@@ -4,7 +4,15 @@ import type { OpportunityRow } from "./SearchPerformanceColumns";
 
 type Query = Pick<
   OpportunityRow,
-  "topic" | "query" | "page" | "impressions" | "priority"
+  | "topic"
+  | "query"
+  | "page"
+  | "impressions"
+  | "priority"
+  | "clicks"
+  | "position"
+  | "peerCtr"
+  | "lowCtr"
 >;
 
 type Page = {
@@ -40,7 +48,13 @@ const attributes = [
   ],
 ] as const;
 
-function subject(query: string) {
+export function queryAttribute(query: string) {
+  return attributes.find(([, pattern]) =>
+    pattern.test(query.normalize("NFKC")),
+  );
+}
+
+export function subject(query: string) {
   const text = query.normalize("NFKC");
   const entity = text
     .replace(
@@ -97,9 +111,7 @@ type Indexed = ReturnType<typeof indexPage>;
 function assess(query: Query, inventory: Map<string, Indexed>) {
   const key = pageKey(query.page);
   const audited = key ? inventory.get(key) : undefined;
-  const attribute = attributes.find(([, pattern]) =>
-    pattern.test(query.query.normalize("NFKC")),
-  );
+  const attribute = queryAttribute(query.query);
   const terms = words(subject(query.query)).filter(
     (word) => !["the", "for", "of", "to", "a", "in"].includes(word),
   );

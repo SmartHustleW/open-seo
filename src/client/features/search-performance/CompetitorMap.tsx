@@ -10,6 +10,7 @@ import { parseResearchTarget } from "@/shared/researchScope";
 import { safeHostname } from "@/shared/safe-url";
 import { PageLink, type OpportunityRow } from "./SearchPerformanceColumns";
 import { compareDomains } from "./compareDomains";
+import { ContentBriefButton } from "./ContentBrief";
 import { CompetitorEvidence } from "./CompetitorEvidence";
 
 type Market = { projectId: string; locationCode: number; languageCode: string };
@@ -186,6 +187,21 @@ function Comparison({
             <span className="sp-topic-priority">{topic.review} to review</span>
           </summary>
           <div className="sp-compare-items">
+            <ContentBriefButton
+              target={{
+                comparison: {
+                  topic,
+                  own: own.domain,
+                  rival: rival.domain,
+                  ownDate: own.fetchedAt.slice(0, 10),
+                  rivalDate: rival.fetchedAt.slice(0, 10),
+                  market:
+                    (LOCATIONS[market.locationCode] ?? market.locationCode) +
+                    " · " +
+                    market.languageCode,
+                },
+              }}
+            />
             {topic.items.map((item) => (
               <div className="sp-compare-item" key={item.keyword}>
                 <div className="sp-compare-line">

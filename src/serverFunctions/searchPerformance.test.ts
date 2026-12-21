@@ -108,6 +108,10 @@ describe("Search Performance combined filters", () => {
     expect(result).toMatchObject({
       connected: true,
       hasMore: false,
+      range: {
+        startDate: getPerformance.mock.calls[0][0].startDate,
+        endDate: getPerformance.mock.calls[0][0].endDate,
+      },
       rows: [{ query: "page1-kw", position: 4.2 }],
     });
 

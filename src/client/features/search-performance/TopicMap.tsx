@@ -12,6 +12,7 @@ import { AuditStatus } from "@/shared/audit-status";
 import { safeHostname } from "@/shared/safe-url";
 import { AUDIT_ROWS_MAX_PAGE_SIZE } from "@/types/schemas/audit";
 import { buildTopicMap } from "./buildTopicMap";
+import { BriefContext, ContentBriefButton } from "./ContentBrief";
 import { CompetitorMap } from "./CompetitorMap";
 import { PageLink, type OpportunityRow } from "./SearchPerformanceColumns";
 import type { DetailSelection } from "./searchPerformanceQueries";
@@ -99,6 +100,7 @@ function TopicTree({
           ) : (
             <span>Check the ranking URLs first.</span>
           )}
+          <ContentBriefButton target={{ topic }} />
         </div>
         <ul>
           {topic.branches.map((row) => (
@@ -150,11 +152,13 @@ function TopicTree({
 }
 
 export function TopicMap({
+  range,
   projectId,
   rows,
   onOpen,
 }: {
   projectId: string;
+  range: { startDate: string; endDate: string };
   rows: OpportunityRow[];
   onOpen: Open;
 }) {
@@ -279,15 +283,24 @@ export function TopicMap({
           </p>
         </details>
       </div>
-      <CompetitorMap projectId={projectId} rows={rows} />
-      {visible.map((topic, i) => (
-        <TopicTree
-          key={topic.id}
-          topic={topic}
-          first={i === 0}
-          onOpen={onOpen}
-        />
-      ))}
+      <BriefContext.Provider
+        value={{
+          topics,
+          range,
+          auditDate: pages.data ? date : null,
+          pending: !!pending,
+        }}
+      >
+        <CompetitorMap projectId={projectId} rows={rows} />
+        {visible.map((topic, i) => (
+          <TopicTree
+            key={topic.id}
+            topic={topic}
+            first={i === 0}
+            onOpen={onOpen}
+          />
+        ))}
+      </BriefContext.Provider>
     </section>
   );
 }

@@ -9,6 +9,10 @@ const query = (text: string, page = url, impressions = 100) => ({
   topic: "best currency converter",
   impressions,
   priority: 60,
+  clicks: 1,
+  position: 10,
+  peerCtr: null,
+  lowCtr: false,
 });
 const audit = (page: string, title: string | null) => ({
   url: page,

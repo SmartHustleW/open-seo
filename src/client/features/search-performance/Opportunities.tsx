@@ -230,7 +230,12 @@ export function Opportunities({
         />
       </div>
       {view === "map" ? (
-        <TopicMap projectId={projectId} rows={rows} onOpen={onOpen} />
+        <TopicMap
+          projectId={projectId}
+          range={data.range}
+          rows={rows}
+          onOpen={onOpen}
+        />
       ) : (
         <>
           <div className="sp-research-grid">
