@@ -8,7 +8,7 @@ export type AuditPage = Parameters<typeof buildTopicMap>[1][number] & {
   canonicalUrl?: string | null;
   headerCanonicalUrl?: string | null;
 };
-export type Source = Document & { links?: Set<string> };
+export type Source = Document & { links?: Set<string>; schemaTypes?: string[] };
 export function cleanPage(value: string | null | undefined, property: string) {
   if (!value || !safeHttpUrl(value)) return null;
   const url = new URL(value);
@@ -53,6 +53,10 @@ const imports = z
     z
       .strictObject({
         url: z.string().max(4096),
+        schemaTypes: z
+          .array(z.string().regex(/^[A-Za-z][A-Za-z0-9]{0,63}$/))
+          .max(32)
+          .optional(),
         text: z.string().trim().min(1).max(20000).optional(),
         links: z.array(z.string().trim().min(1).max(4096)).max(500).optional(),
       })
@@ -67,7 +71,10 @@ export function parseSources(
   property: string,
 ) {
   const rows = imports.parse(JSON.parse(raw));
-  const extra = new Map<string, { text?: string; links?: Set<string> }>();
+  const extra = new Map<
+    string,
+    { text?: string; links?: Set<string>; schemaTypes?: string[] }
+  >();
   for (const row of rows) {
     const key = cleanPage(row.url, property);
     if (!key || !accepted.has(key) || extra.has(key))
@@ -81,6 +88,7 @@ export function parseSources(
     });
     extra.set(key, {
       text: row.text,
+      schemaTypes: row.schemaTypes,
       links: links ? new Set(links) : undefined,
     });
   }
@@ -107,6 +115,7 @@ export function sources(
       description,
       passages,
       links: imported?.links,
+      schemaTypes: imported?.schemaTypes,
     });
   }
   return docs;

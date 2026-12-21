@@ -1,3 +1,5 @@
+import { answerNotes } from "./answerBrief";
+import type { AnswerReport } from "./answerResearch";
 import { normalizeKeyword } from "@/shared/keyword-text";
 import { inferIntent } from "@/shared/queryTopics";
 import { safeHostname, safeHttpUrl } from "@/shared/safe-url";
@@ -22,6 +24,7 @@ export type BriefMap = {
   range: { startDate: string; endDate: string };
   auditDate: string | null;
   analysis?: Analysis;
+  answers?: AnswerReport;
 };
 
 function matchTopic(map: BriefMap, comparison: Comparison) {
@@ -297,6 +300,8 @@ export function buildContentBrief(
   }
   if (analysis)
     add(t("Semantic review", "语义核查"), reviewNotes(analysis, zh));
+  if (topic && map.answers?.topicId === topic.id)
+    add(t("AI search research", "AI 搜索研究"), answerNotes(map.answers, zh));
   const guides = Array.from(outline.values());
   add(t("Proposed outline", "建议大纲"), [
     "H1 · " + primary,

@@ -53,15 +53,12 @@ export type Document = {
   passages: string[];
 };
 
-// Explicit semantic analysis (ESA). Each audited document is a concept.
-// A term points to the pages it occurs on. Summing those vectors for a text
-// lets two words meet through a page that uses both, even without a literal hit.
-export function hybridIndex(pages: Document[]) {
+// Share exactly the same term statistics and length normalization for pages
+// and individual passages. The two indexes have different document lengths.
+export function termIndex<T>(pages: T[], content: (page: T) => string) {
   const df = new Map<string, number>();
   const docs = pages.map((page) => {
-    const counts = frequencies(
-      [page.title, page.title, page.description, ...page.passages].join(" "),
-    );
+    const counts = frequencies(content(page));
     let size = 0;
     for (const [term, n] of counts) {
       df.set(term, (df.get(term) ?? 0) + 1);
@@ -72,6 +69,29 @@ export function hybridIndex(pages: Document[]) {
   const average = docs.reduce((sum, d) => sum + d.size, 0) / docs.length || 1;
   const idf = (term: string) =>
     Math.log((docs.length + 1) / ((df.get(term) ?? 0) + 0.5));
+  function rank(doc: (typeof docs)[number], query: Iterable<string>) {
+    const { counts, size } = doc;
+    let bm25 = 0;
+    const matched: string[] = [];
+    for (const term of query) {
+      const n = counts.get(term);
+      if (!n) continue;
+      matched.push(term);
+      bm25 +=
+        (idf(term) * n * 2.2) / (n + 1.2 * (0.25 + (0.75 * size) / average));
+    }
+    return { bm25, matched };
+  }
+  return { docs, df, idf, rank };
+}
+
+// Explicit semantic analysis (ESA). Each audited document is a concept.
+// A term points to the pages it occurs on. Summing those vectors for a text
+// lets two words meet through a page that uses both, even without a literal hit.
+export function hybridIndex(pages: Document[]) {
+  const { docs, df, idf, rank } = termIndex(pages, (page) =>
+    [page.title, page.title, page.description, ...page.passages].join(" "),
+  );
   const weight = (term: string, n: number) => idf(term) * (1 + Math.log(n));
   const concepts = new Map<string, Vector>();
   for (const [id, doc] of docs.entries()) {
@@ -100,18 +120,12 @@ export function hybridIndex(pages: Document[]) {
     const query = frequencies(text);
     const vector = embed(query);
     const results = docs
-      .map(({ page, counts, size }, i) => {
-        let bm25 = 0;
-        const matched: string[] = [];
-        for (const term of query.keys()) {
-          const n = counts.get(term);
-          if (!n) continue;
-          matched.push(term);
-          bm25 +=
-            (idf(term) * n * 2.2) /
-            (n + 1.2 * (0.25 + (0.75 * size) / average));
-        }
-        return { page, bm25, matched, cosine: cosine(vector, vectors[i]) };
+      .map((doc, i) => {
+        return {
+          page: doc.page,
+          ...rank(doc, query.keys()),
+          cosine: cosine(vector, vectors[i]),
+        };
       })
       .filter((hit) => hit.bm25 > 0 || hit.cosine >= 0.12);
     const peak = results.reduce((max, r) => Math.max(max, r.bm25), 0) || 1;
