@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { ListChecksIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Btn, GlassDialog, Seg } from "@/client/components/optic";
@@ -13,40 +6,15 @@ import { downloadFile } from "@/client/lib/download";
 
 import {
   canAssign,
-  enqueue,
+  type enqueue,
   handoff,
-  parseQueue,
-  receiveDrafts,
-  type AgentTask,
-} from "./agentTasks";
+} from "@/shared/editorial/agentTasks";
 import { TaskEditor } from "./TaskEditor";
 
-type Scope = { projectId: string; property: string };
-type Save = (change: (tasks: AgentTask[]) => AgentTask[]) => boolean;
-export type Queue = Scope & {
-  tasks: AgentTask[];
-  save: Save;
-  show: () => void;
-  available: boolean;
-};
+import { useEditorialQueue, type Queue } from "./useEditorialQueue";
+import { QueueSettings } from "./QueueSettings";
+
 const QueueContext = createContext<Queue | null>(null);
-
-function subscribe(notify: () => void) {
-  window.addEventListener("storage", notify);
-  window.addEventListener("openseo-queue-change", notify);
-  return () => {
-    window.removeEventListener("storage", notify);
-    window.removeEventListener("openseo-queue-change", notify);
-  };
-}
-
-function read(key: string) {
-  try {
-    return localStorage.getItem(key) ?? "[]";
-  } catch {
-    return null;
-  }
-}
 
 export function AgentQueueProvider({
   projectId,
@@ -59,65 +27,30 @@ export function AgentQueueProvider({
   property?: string;
   children: ReactNode;
 }) {
-  const key = JSON.stringify([
-    "openseo-agent-queue-v1",
-    owner,
-    projectId,
-    property,
-  ]);
-  const [opened, setOpened] = useState<string>();
-  const raw = useSyncExternalStore(
-    subscribe,
-    () => (owner && property ? read(key) : null),
-    () => null,
+  if (!owner || !property) return children;
+  return (
+    <ConnectedQueue
+      key={JSON.stringify([owner, projectId, property])}
+      scope={{ owner, projectId, property }}
+    >
+      {children}
+    </ConnectedQueue>
   );
-  const tasks = useMemo(() => {
-    try {
-      return raw !== null ? parseQueue(raw) : null;
-    } catch {
-      return null;
-    }
-  }, [raw]);
-  const save: Save = (change) => {
-    if (!tasks || read(key) !== raw) {
-      toast.error("Queue unavailable or changed. Reload before saving.");
-      return false;
-    }
-    let next: AgentTask[];
-    try {
-      next = change(tasks);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Check the task details.",
-      );
-      return false;
-    }
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      toast.error("Browser storage is full or unavailable. No changes saved.");
-      return false;
-    }
-    window.dispatchEvent(new Event("openseo-queue-change"));
-    return true;
-  };
-  const queue =
-    owner && property
-      ? {
-          projectId,
-          property,
-          tasks: tasks ?? [],
-          save,
-          show: () => setOpened(key),
-          available: !!tasks,
-        }
-      : null;
+}
+
+function ConnectedQueue({
+  scope,
+  children,
+}: {
+  scope: Parameters<typeof useEditorialQueue>[0];
+  children: ReactNode;
+}) {
+  const [opened, setOpened] = useState(false);
+  const queue = useEditorialQueue(scope, () => setOpened(true));
   return (
     <QueueContext.Provider value={queue}>
       {children}
-      {queue && opened === key && (
-        <QueueDialog queue={queue} onClose={() => setOpened(undefined)} />
-      )}
+      {opened && <QueueDialog queue={queue} onClose={() => setOpened(false)} />}
     </QueueContext.Provider>
   );
 }
@@ -147,16 +80,11 @@ export function AddTasksButton({
 }) {
   const queue = useContext(QueueContext);
   if (!queue || queue.property !== property) return null;
-  function add() {
+  async function add() {
     if (!queue) return;
-    let added = 0;
-    if (
-      queue.save((current) => {
-        const next = enqueue(current, make());
-        added = next.length - current.length;
-        return next;
-      })
-    ) {
+    const result = await queue.save({ type: "add", items: make() });
+    if (result) {
+      const added = result.length - queue.tasks.length;
       if (added)
         toast.success(
           added === 1 ? "One task queued" : added + " tasks queued",
@@ -169,9 +97,9 @@ export function AddTasksButton({
   return (
     <Btn
       size="sm"
-      disabled={disabled || !queue.available}
-      title="Save briefs in this browser for review"
-      onClick={add}
+      disabled={disabled || !queue.available || queue.pending}
+      title="Save briefs for review"
+      onClick={() => void add()}
     >
       <ListChecksIcon aria-hidden />
       {count === undefined
@@ -212,7 +140,7 @@ function QueueDialog({
     }
     try {
       const content = await file.text();
-      if (queue.save((current) => receiveDrafts(current, content))) {
+      if (await queue.save({ type: "drafts", text: content })) {
         setSelected([]);
         setOpen(undefined);
         setFilter("review");
@@ -227,7 +155,11 @@ function QueueDialog({
       size="wide"
       className="sp-agent-dialog"
       title="Agent queue"
-      description="Saved in this browser only. Export assignments to a writer and import drafts for human review."
+      description={
+        queue.localMode
+          ? "Saved in this browser. Sync to move these tasks and drafts to your account."
+          : "Saved to your account for this project and Search Console property. Only you can approve drafts."
+      }
       onClose={onClose}
       closeButton
       actions={
@@ -260,6 +192,7 @@ function QueueDialog({
         </>
       }
     >
+      <QueueSettings queue={queue} />
       <div className="sp-task-tools">
         <Seg<StageFilter>
           size="sm"
@@ -282,6 +215,7 @@ function QueueDialog({
           Import drafts
           <input
             type="file"
+            disabled={queue.pending || !queue.available}
             aria-label="Import drafts"
             accept="application/json,.json"
             onChange={(event) => {
@@ -307,8 +241,9 @@ function QueueDialog({
       <div className="sp-task-list">
         {!queue.available ? (
           <p role="alert">
-            Queue storage is unavailable or unreadable. Check browser storage
-            and reload.
+            {queue.loading
+              ? "Loading queue…"
+              : "Could not open the queue. Check the Search Console connection and reload."}
           </p>
         ) : !visible.length ? (
           <p>

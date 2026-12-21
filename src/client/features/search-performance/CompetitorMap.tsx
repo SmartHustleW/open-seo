@@ -9,7 +9,7 @@ import { LOCATIONS, resolveLabsMarket } from "@/shared/keyword-locations";
 import { parseResearchTarget } from "@/shared/researchScope";
 import { safeHostname } from "@/shared/safe-url";
 import { PageLink, type OpportunityRow } from "./SearchPerformanceColumns";
-import { compareDomains } from "./compareDomains";
+import { compareDomains } from "@/shared/editorial/compareDomains";
 import { ContentBriefButton } from "./ContentBrief";
 import { CompetitorEvidence } from "./CompetitorEvidence";
 

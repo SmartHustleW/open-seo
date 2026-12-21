@@ -13,7 +13,7 @@ import {
   buildContentBrief,
   type BriefMap,
   type BriefTarget,
-} from "./buildContentBrief";
+} from "@/shared/editorial/buildContentBrief";
 
 export const BriefContext = createContext<
   (BriefMap & { property: string; pending: boolean }) | null

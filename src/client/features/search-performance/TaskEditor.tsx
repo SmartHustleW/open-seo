@@ -4,11 +4,11 @@ import { downloadFile } from "@/client/lib/download";
 import { publicationDay } from "@/shared/publication";
 import {
   canAssign,
-  receiveDrafts,
-  reviewTask,
+  type reviewTask,
   type AgentTask,
-} from "./agentTasks";
-import type { Queue } from "./AgentQueue";
+} from "@/shared/editorial/agentTasks";
+import type { Queue } from "./useEditorialQueue";
+import { DraftHistory } from "./QueueSettings";
 import { PublicationImpact } from "./PublicationImpact";
 
 export function TaskEditor({ task, queue }: { task: AgentTask; queue: Queue }) {
@@ -17,11 +17,7 @@ export function TaskEditor({ task, queue }: { task: AgentTask; queue: Queue }) {
   const [date, setDate] = useState("");
   const [confirm, setConfirm] = useState(false);
   function transition(action: Parameters<typeof reviewTask>[1]) {
-    queue.save((tasks) =>
-      tasks.map((row) =>
-        row.id === task.id ? reviewTask(row, action, queue.property) : row,
-      ),
-    );
+    void queue.save({ type: "review", id: task.id, action });
   }
   return (
     <div className="sp-task-editor">
@@ -29,6 +25,9 @@ export function TaskEditor({ task, queue }: { task: AgentTask; queue: Queue }) {
         <summary>Saved brief</summary>
         <pre>{task.brief}</pre>
       </details>
+      {!queue.localMode && task.draft && (
+        <DraftHistory queue={queue} id={task.id} />
+      )}
       {task.feedback && <p>Reviewer feedback · {task.feedback}</p>}
       {task.draft && (
         <div className="sp-task-draft">
@@ -56,14 +55,12 @@ export function TaskEditor({ task, queue }: { task: AgentTask; queue: Queue }) {
               variant="secondary"
               disabled={!text.trim()}
               onClick={() =>
-                queue.save((tasks) =>
-                  receiveDrafts(
-                    tasks,
-                    JSON.stringify([
-                      { id: task.id, revision: task.revision, draft: text },
-                    ]),
-                  ),
-                )
+                void queue.save({
+                  type: "drafts",
+                  text: JSON.stringify([
+                    { id: task.id, revision: task.revision, draft: text },
+                  ]),
+                })
               }
             >
               Submit for review
@@ -167,16 +164,14 @@ export function TaskEditor({ task, queue }: { task: AgentTask; queue: Queue }) {
         )}
         {confirm ? (
           <>
-            <span>Remove this task and its draft?</span>
+            <span>Remove this task and all its revisions?</span>
             <Btn size="sm" onClick={() => setConfirm(false)}>
               Cancel
             </Btn>
             <Btn
               size="sm"
               variant="danger"
-              onClick={() =>
-                queue.save((tasks) => tasks.filter((row) => row.id !== task.id))
-              }
+              onClick={() => void queue.save({ type: "remove", id: task.id })}
             >
               Remove task
             </Btn>

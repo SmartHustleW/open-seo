@@ -5,7 +5,7 @@ import {
   parseQueue,
   receiveDrafts,
   reviewTask,
-} from "./agentTasks";
+} from "@/shared/editorial/agentTasks";
 
 const site = "https://example.com/";
 const input = {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { compareDomains } from "./compareDomains";
+import { compareDomains } from "@/shared/editorial/compareDomains";
 import { organicSnapshot, readOutline } from "./rankingEvidence";
 
 const own = "shop.example.com";

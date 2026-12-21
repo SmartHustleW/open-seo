@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { buildContentBrief, type BriefMap } from "./buildContentBrief";
-import { buildTopicMap } from "./buildTopicMap";
-import { compareDomains } from "./compareDomains";
+import {
+  buildContentBrief,
+  type BriefMap,
+} from "@/shared/editorial/buildContentBrief";
+import { buildTopicMap } from "@/shared/editorial/buildTopicMap";
+import { compareDomains } from "@/shared/editorial/compareDomains";
 
 const base = "https://store.example.com";
 const term = "best currency converter";

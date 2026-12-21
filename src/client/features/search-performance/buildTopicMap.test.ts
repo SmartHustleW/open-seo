@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTopicMap } from "./buildTopicMap";
+import { buildTopicMap } from "@/shared/editorial/buildTopicMap";
 
 const url = "https://example.test/convert";
 const app = "https://example.test/app";

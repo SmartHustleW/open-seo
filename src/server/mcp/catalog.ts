@@ -1,3 +1,4 @@
+import { listEditorialTool, submitEditorialTool } from "./tools/editorial";
 import type {
   CallToolResult,
   ToolAnnotations,
@@ -194,6 +195,8 @@ export function registerOpenSeoTools(
   register(saveProjectWebsiteSetupTool);
   register(getProjectContextTool);
   register(updateProjectContextTool);
+  register(listEditorialTool);
+  register(submitEditorialTool);
   register(listSavedKeywordsTool);
   register(removeSavedKeywordsTool);
   register(getSuggestedKeywordsTool);

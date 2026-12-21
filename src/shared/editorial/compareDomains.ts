@@ -3,7 +3,8 @@ import { normalizeKeyword } from "@/shared/keyword-text";
 import { topicFor, topicSeed, type Topic } from "@/shared/queryTopics";
 import { safeHostname } from "@/shared/safe-url";
 import type { getDomainKeywordsPage } from "@/serverFunctions/domain";
-import type { OpportunityRow } from "./SearchPerformanceColumns";
+import type { researchOpportunities } from "@/server/features/gsc/opportunityResearch";
+type OpportunityRow = ReturnType<typeof researchOpportunities>[number];
 
 type Sample = Awaited<ReturnType<typeof getDomainKeywordsPage>>;
 type Ranking = Pick<

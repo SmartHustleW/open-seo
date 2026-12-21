@@ -1,6 +1,7 @@
 import { sort } from "remeda";
 import { safeHttpUrl } from "@/shared/safe-url";
-import type { OpportunityRow } from "./SearchPerformanceColumns";
+import type { researchOpportunities } from "@/server/features/gsc/opportunityResearch";
+type OpportunityRow = ReturnType<typeof researchOpportunities>[number];
 
 type Query = Pick<
   OpportunityRow,

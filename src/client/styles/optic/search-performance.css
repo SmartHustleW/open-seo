@@ -1643,3 +1643,19 @@
     margin-left: 0;
   }
 }
+.sp-sync {
+  display: grid;
+  gap: 6px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+}
+.sp-sync label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.sp-sync summary {
+  color: var(--o-accent-text);
+  cursor: pointer;
+}
