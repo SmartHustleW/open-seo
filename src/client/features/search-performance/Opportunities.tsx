@@ -231,6 +231,7 @@ export function Opportunities({
       </div>
       {view === "map" ? (
         <TopicMap
+          property={data.property}
           projectId={projectId}
           range={data.range}
           rows={rows}

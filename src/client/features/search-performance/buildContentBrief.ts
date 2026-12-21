@@ -48,6 +48,31 @@ function address(url: string | null | undefined) {
   return value.origin + value.pathname;
 }
 
+function assignment(
+  focus: Topic["branches"][number] | undefined,
+  comparison: Comparison | undefined,
+  topic: Topic | undefined,
+) {
+  const taskKind =
+    focus?.status === "Technical check"
+      ? "Technical review"
+      : focus?.status === "Possible gap"
+        ? "Check coverage"
+        : focus?.lowCtr
+          ? "Review CTR"
+          : focus
+            ? "Review page"
+            : "Research";
+  return {
+    kind: taskKind,
+    priority: focus?.priority ?? null,
+    host:
+      safeHostname(focus?.key) ??
+      comparison?.own ??
+      safeHostname(topic?.pillar),
+  };
+}
+
 export function buildContentBrief(
   map: BriefMap,
   target: BriefTarget,
@@ -320,5 +345,19 @@ export function buildContentBrief(
           section.lines.map((line) => "- " + markdownText(line)).join("\n"),
       ),
     ].join("\n\n") + "\n";
-  return { title, entity, keywords, primary, sections, markdown };
+  return {
+    title,
+    entity,
+    keywords,
+    primary,
+    sections,
+    markdown,
+    task: {
+      primary,
+      language: lang,
+      brief: markdown,
+      ...assignment(focus, comparison, topic),
+      suggestedPage: page,
+    },
+  };
 }

@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   PageFrame,
   ResultPreview,
-  PageHead,
   usePageShortcuts,
 } from "@/client/components/optic";
-import { GoogleGlyph } from "@/client/features/gsc/GoogleGlyph";
+import { InsightsHead } from "./InsightsHead";
 import {
   effectiveSearchScope,
   isDefaultOpportunityPositionRange,
@@ -33,40 +31,8 @@ import {
 } from "./searchPerformanceQueries";
 import { LoadingPanels, NoData, ReportError } from "./States";
 import { OpportunityDock } from "./OpportunityDock";
+import { AgentQueueProvider } from "./AgentQueue";
 import { WhatMoved } from "./WhatMoved";
-
-/** "acme.com" for "sc-domain:acme.com" or "https://www.acme.com/", or a
- *  formatted platform label such as "YouTube · @handle". */
-function propertyLabel(property: string) {
-  return property
-    .replace(/^sc-domain:/, "")
-    .replace(/^sc-creator-profile:/, "")
-    .replace(/^https?:\/\//, "")
-    .replace(/\/$/, "");
-}
-
-function PropertyLink({
-  projectId,
-  property,
-  title,
-}: {
-  projectId: string;
-  property: string;
-  title: string | null;
-}) {
-  return (
-    <Link
-      className="o-btn o-btn-quiet o-sm sp-property"
-      to="/p/$projectId/settings/integrations"
-      params={{ projectId }}
-      title={`${title ?? property}: change the Search Console property`}
-    >
-      <GoogleGlyph className="sp-glyph" />
-      <span className="sp-property-name">{propertyLabel(property)}</span>
-      <span className="sp-property-change">Change</span>
-    </Link>
-  );
-}
 
 /**
  * GSC Insights in the Optic finish: the four numbers against the previous
@@ -206,11 +172,7 @@ export function SearchPerformancePage({
   };
 
   const resetPositionRange = () =>
-    onSearchChange({
-      page: undefined,
-      minPos: undefined,
-      maxPos: undefined,
-    });
+    onSearchChange({ page: undefined, minPos: undefined, maxPos: undefined });
 
   const clearFilters = () =>
     onSearchChange({
@@ -240,22 +202,14 @@ export function SearchPerformancePage({
       pending={reportQuery.isPending}
     />
   ) : null;
-  return (
+  const content = (
     <div className="o-area-search-performance sp-root">
       <PageFrame
         head={
-          <PageHead
-            title="GSC Insights"
-            description="How people find this site on Google: clicks, impressions and rankings from Search Console."
-            actions={
-              property ? (
-                <PropertyLink
-                  projectId={projectId}
-                  property={property}
-                  title={propertyTitle}
-                />
-              ) : null
-            }
+          <InsightsHead
+            projectId={projectId}
+            property={property}
+            propertyTitle={propertyTitle}
           />
         }
         band={
@@ -407,5 +361,14 @@ export function SearchPerformancePage({
         onClose={() => setDetail(null)}
       />
     </div>
+  );
+  return (
+    <AgentQueueProvider
+      projectId={projectId}
+      owner={!notConnected ? connected?.queueOwner : undefined}
+      property={connected?.property}
+    >
+      {content}
+    </AgentQueueProvider>
   );
 }

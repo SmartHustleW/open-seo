@@ -6,6 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Btn, GlassDialog, Seg } from "@/client/components/optic";
+import { AddTasksButton } from "./AgentQueue";
 import { copyText } from "@/client/lib/clipboard";
 import { downloadFile } from "@/client/lib/download";
 import {
@@ -15,7 +16,7 @@ import {
 } from "./buildContentBrief";
 
 export const BriefContext = createContext<
-  (BriefMap & { pending: boolean }) | null
+  (BriefMap & { property: string; pending: boolean }) | null
 >(null);
 
 function BriefDialog({
@@ -24,7 +25,7 @@ function BriefDialog({
   onClose,
 }: {
   target: BriefTarget;
-  map: BriefMap;
+  map: BriefMap & { property: string };
   onClose: () => void;
 }) {
   const name =
@@ -59,6 +60,11 @@ function BriefDialog({
       onClose={onClose}
       actions={
         <>
+          <AddTasksButton
+            property={map.property}
+            make={() => [brief.task]}
+            onAdded={onClose}
+          />
           <Btn size="sm" onClick={() => void copy()}>
             <CopyIcon aria-hidden />
             Copy Markdown

@@ -1065,6 +1065,14 @@
   }
 }
 @media (max-width: 767px) {
+  .o-area-search-performance .o-page-head-actions {
+    width: 100%;
+    min-width: 0;
+  }
+  .o-area-search-performance .sp-property {
+    min-width: 0;
+    flex-shrink: 1;
+  }
   .o-area-search-performance .sp-property-change {
     display: none;
   }
@@ -1457,5 +1465,181 @@
   .sp-brief .o-dialog-actions {
     gap: 6px;
     flex-wrap: wrap;
+  }
+}
+
+.o-dialog.sp-agent-dialog {
+  max-height: calc(100dvh - 36px);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.sp-agent-dialog .o-dialog-main {
+  gap: 12px;
+}
+.sp-task-tools,
+.sp-task-all,
+.sp-task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sp-task-tools {
+  flex-wrap: wrap;
+}
+.sp-task-all,
+.sp-import-label {
+  font-size: var(--o-t-xs);
+  color: var(--o-ink-2);
+}
+.sp-agent-dialog input[type="checkbox"] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--o-accent);
+}
+.sp-import-label {
+  position: relative;
+  margin-left: auto;
+  border-radius: var(--o-r-sm);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  padding: 4px 10px;
+  color: var(--o-ink);
+}
+.sp-import-label input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.sp-import-label:focus-within,
+.sp-agent-dialog :is(button, textarea, input, summary):focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+.sp-task-list {
+  border-block: 1px solid var(--o-line);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-right: 8px;
+}
+.sp-task-list > p {
+  padding-block: 20px;
+}
+.sp-task + .sp-task {
+  border-top: 1px solid var(--o-line);
+}
+.sp-task-row button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 90px 134px;
+  flex: 1;
+  min-width: 0;
+  color: var(--o-ink-2);
+  gap: 6px 12px;
+  text-align: left;
+  cursor: pointer;
+  padding: 12px 6px;
+  font-size: var(--o-t-xs);
+  font-variant-numeric: tabular-nums;
+}
+.sp-task-row button:hover,
+.sp-task-row button[aria-expanded="true"] {
+  background: var(--o-hover);
+}
+.sp-task-row b {
+  color: var(--o-ink);
+  font-size: var(--o-t-sm);
+  font-weight: 600;
+}
+.sp-task-row small {
+  display: block;
+  font-size: inherit;
+}
+.sp-task-row [data-stage] {
+  text-align: right;
+  color: var(--o-accent-text);
+}
+.sp-task-row :is([data-stage="Approved"], [data-stage="Published"]) {
+  color: var(--o-good);
+}
+.sp-task-row [data-stage="Changes requested"] {
+  color: var(--o-warn);
+}
+.sp-task-editor,
+.sp-task-form,
+.sp-task-form label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  color: var(--o-ink-2);
+}
+.sp-task-editor {
+  padding: 12px 8px 16px 32px;
+}
+.sp-task-editor summary {
+  cursor: pointer;
+  color: var(--o-accent-text);
+}
+.sp-task-editor pre,
+.sp-task-editor :is(input, textarea) {
+  display: block;
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  background: var(--o-hover);
+  border-radius: var(--o-r-sm);
+  color: var(--o-ink);
+  padding: 10px;
+}
+.sp-task-editor textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.sp-task-editor pre {
+  overflow: auto;
+  max-height: 260px;
+}
+.sp-impact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 10px;
+}
+.sp-impact > div {
+  background: var(--o-hover);
+  padding: 12px;
+  border-radius: var(--o-r-sm);
+}
+@media (max-width: 660px) {
+  .o-dialog.sp-agent-dialog {
+    padding: 16px;
+    gap: 12px;
+  }
+  .sp-task-row button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+  }
+  .sp-task-row button > span:first-child {
+    grid-column: 1/-1;
+  }
+  .sp-task-editor {
+    padding-left: 4px;
+  }
+  .sp-task-tools .o-seg button {
+    padding-inline: 6px;
+  }
+  .sp-task-tools .o-seg {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .sp-agent-dialog .o-dialog-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sp-import-label {
+    margin-left: 0;
   }
 }

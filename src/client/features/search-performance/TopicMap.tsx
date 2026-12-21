@@ -13,6 +13,8 @@ import { safeHostname } from "@/shared/safe-url";
 import { AUDIT_ROWS_MAX_PAGE_SIZE } from "@/types/schemas/audit";
 import { buildTopicMap } from "./buildTopicMap";
 import { BriefContext, ContentBriefButton } from "./ContentBrief";
+import { AddTasksButton } from "./AgentQueue";
+import { buildContentBrief } from "./buildContentBrief";
 import { CompetitorMap } from "./CompetitorMap";
 import { PageLink, type OpportunityRow } from "./SearchPerformanceColumns";
 import type { DetailSelection } from "./searchPerformanceQueries";
@@ -152,12 +154,14 @@ function TopicTree({
 }
 
 export function TopicMap({
+  property,
   range,
   projectId,
   rows,
   onOpen,
 }: {
   projectId: string;
+  property: string;
   range: { startDate: string; endDate: string };
   rows: OpportunityRow[];
   onOpen: Open;
@@ -223,6 +227,21 @@ export function TopicMap({
               <Switch checked={gapsOnly} onCheckedChange={setGapsOnly} />
             </label>
           ) : null}
+          <AddTasksButton
+            property={property}
+            count={visible.length}
+            disabled={!!pending}
+            make={() =>
+              visible.map(
+                (topic) =>
+                  buildContentBrief(
+                    { range, topics, auditDate: pages.data ? date : null },
+                    { topic },
+                    /\p{Script=Han}/u.test(topic.entity) ? "zh" : "en",
+                  ).task,
+              )
+            }
+          />
           <Btn
             variant="secondary"
             size="sm"
@@ -286,6 +305,7 @@ export function TopicMap({
       <BriefContext.Provider
         value={{
           topics,
+          property,
           range,
           auditDate: pages.data ? date : null,
           pending: !!pending,

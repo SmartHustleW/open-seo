@@ -1,10 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { withGscConnection } from "@/server/features/gsc/withGscConnection";
 import { AppError } from "@/server/lib/errors";
-import {
-  GscNotConnectedError,
-  GscService,
-  isExpectedGrantFailure,
-} from "@/server/features/gsc/services/GscService";
+import { GscService } from "@/server/features/gsc/services/GscService";
 import {
   GSC_API_MAX_ROW_LIMIT,
   resolveDateRange,
@@ -106,24 +103,6 @@ function buildGscFilters(
   return omit ? filters.filter((filter) => filter.dimension !== omit) : filters;
 }
 
-/** Not connected, or a dead/denied grant (token failure or 401/403): the page
- *  renders the connect card. Other statuses (429, 5xx) are real faults. */
-async function withGscConnection<T extends Record<string, unknown>>(
-  load: () => Promise<T>,
-): Promise<({ connected: true } & T) | { connected: false }> {
-  try {
-    return { connected: true as const, ...(await load()) };
-  } catch (error) {
-    if (
-      error instanceof GscNotConnectedError ||
-      isExpectedGrantFailure(error)
-    ) {
-      return { connected: false as const };
-    }
-    throw error;
-  }
-}
-
 /**
  * The Search Performance overview: current + previous-period totals, daily
  * trend, country list for the filter dropdown, and whether Google classifies
@@ -192,6 +171,8 @@ export const getSearchPerformanceReport = createServerFn({ method: "POST" })
       ]);
 
       return {
+        queueOwner: context.userId,
+        property: current.siteUrl,
         range: {
           startDate,
           endDate,
@@ -247,6 +228,7 @@ export const getSearchPerformanceOpportunities = createServerFn({
       });
 
       return {
+        property: queryPages.siteUrl,
         range: { startDate, endDate },
         ...buildStrikingDistanceRows(queryPages.rows, {
           minPosition: data.minPosition,
