@@ -229,9 +229,11 @@ export function TopicMap({
             </label>
           ) : null}
           <SemanticButton
-            key={JSON.stringify([projectId, audit?.id, property])}
+            key={JSON.stringify([projectId, property])}
             disabled={!!pending}
             map={{
+              projectId,
+              auditId: audit?.id,
               topics: visible,
               property,
               range,

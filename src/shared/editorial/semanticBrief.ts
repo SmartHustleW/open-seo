@@ -33,6 +33,21 @@ export function reviewNotes(report: Analysis, zh: boolean) {
         row.query,
         label,
         row.signal?.url,
+        row.changed === true &&
+          t(
+            "Audit sample changed. Verify the current page.",
+            "审计样本有变化，请核实当前页面。",
+          ),
+        row.truncated &&
+          t(
+            "Partial text. Check the full page.",
+            "正文样本不完整，请核对全页。",
+          ),
+        row.signal?.source === "Audit passage" &&
+          t(
+            "Audit passage matched. Check completeness.",
+            "已匹配审计正文，请核查答案是否完整。",
+          ),
         row.signal?.source === "Passage" &&
           t(
             "Imported passage matched. Check completeness.",

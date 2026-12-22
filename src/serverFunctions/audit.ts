@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { AppError } from "@/server/lib/errors";
 import {
   getSchedule,
@@ -97,6 +98,21 @@ export const getAuditPages = createServerFn({ method: "POST" })
     const { projectId: _projectId, ...input } = data;
     return AuditResultsService.getPages(input, context.projectId);
   });
+
+export const getAuditDocuments = createServerFn({ method: "POST" })
+  .middleware(requireProjectContext)
+  .validator(
+    getAuditSummarySchema.extend({
+      focus: z.array(z.string().max(4096)).max(40),
+    }),
+  )
+  .handler(async ({ data, context }) =>
+    AuditResultsService.getDocuments(
+      context.projectId,
+      data.auditId,
+      data.focus,
+    ),
+  );
 
 export const getAuditIssues = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)

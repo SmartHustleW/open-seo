@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   uniqueIndex,
+  primaryKey,
   integer,
   pgTable,
   real,
@@ -174,8 +175,32 @@ export const auditPages = pgTable(
   (table) => [index("audit_pages_audit_url_idx").on(table.auditId, table.url)],
 );
 
-// Link edges live in the per-audit AuditScratchpad Durable Object for the
-// duration of the crawl; they are never persisted to the app DB.
+// The full crawl graph stays in the scratchpad. Only a bounded editorial
+// sample belongs to a page, with the same lifetime as the audit.
+export const auditDocuments = pgTable("audit_documents", {
+  pageId: text("page_id")
+    .primaryKey()
+    .references(() => auditPages.id, { onDelete: "cascade" }),
+  fingerprint: text("fingerprint").notNull(),
+  body: text("body").notNull(),
+  truncated: boolean("truncated").notNull(),
+  partialLinks: boolean("partial_links").notNull(),
+  partialSchema: boolean("partial_schema").notNull(),
+});
+
+export const auditDocumentItems = pgTable(
+  "audit_document_items",
+  {
+    pageId: text("page_id")
+      .notNull()
+      .references(() => auditDocuments.pageId, { onDelete: "cascade" }),
+    ordinal: integer("ordinal").notNull(),
+    kind: text("kind").notNull(),
+    label: text("label").notNull(),
+    target: text("target"),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.ordinal] })],
+);
 
 // One row per (issue type, affected page)
 export const auditIssues = pgTable(

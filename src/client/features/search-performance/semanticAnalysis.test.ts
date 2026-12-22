@@ -303,3 +303,39 @@ describe("Semantic review", () => {
     );
   });
 });
+
+describe("incremental page indexing", () => {
+  it("reuses unchanged audit terms, invalidates changed text or metadata and evicts removed pages", () => {
+    const cache = new Map<
+      string,
+      { key: string; counts: Map<string, number> }
+    >();
+    const first = {
+      url,
+      title: "Converter",
+      description: "",
+      passages: ["guide"],
+      revision: "1",
+    };
+    const second = { ...first, url: app, passages: ["mobile"] };
+    hybridIndex([first, second], cache);
+    const original = cache.get(url)?.counts;
+    const oldApp = cache.get(app)?.counts;
+    const next = hybridIndex(
+      [first, { ...second, revision: "2", passages: ["tablet"] }],
+      cache,
+    );
+    expect(cache.get(url)?.counts).toBe(original);
+    expect(cache.get(app)?.counts).not.toBe(oldApp);
+    expect(next("mobile")).toEqual([]);
+    expect(next("tablet")[0].page.url).toBe(app);
+    hybridIndex([{ ...first, title: "New title" }], cache);
+    expect(cache.get(url)?.counts).not.toBe(original);
+    expect(cache.has(app)).toBe(false);
+    hybridIndex(
+      [{ ...first, revision: undefined, passages: ["manual data"] }],
+      cache,
+    );
+    expect(cache.size).toBe(0);
+  });
+});

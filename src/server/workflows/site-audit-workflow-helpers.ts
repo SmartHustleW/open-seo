@@ -1,8 +1,9 @@
 import { MAX_HTML_BYTES, readTextUpTo } from "@/server/lib/audit/html-response";
 import { classifyFetch } from "@/server/lib/audit/classify-fetch";
-import type { CrawledPageResult } from "@/server/lib/audit/types";
+import type { CrawledPageResult, PageAnalysis } from "@/server/lib/audit/types";
 import type { RenderedPage } from "@/server/lib/audit/rendered-page";
 import type { PageFetchClass } from "@/shared/audit-fetch-class";
+import { documentCollector } from "@/server/lib/audit/document-collector";
 import { sha256Hex } from "@/server/lib/audit/ids";
 import { normalizeUrl } from "@/server/lib/audit/url-utils";
 import type { CrawlThrottle } from "@/server/lib/audit/crawl-throttle";
@@ -123,6 +124,46 @@ async function fetchPage(
   }
 }
 
+function collectForAudit(
+  url: string,
+  statusCode: number,
+  xRobotsTag: string | null,
+  headers: Headers,
+) {
+  return statusCode === 200 &&
+    !new URL(url).search &&
+    !/\b(noindex|nosnippet|none|noarchive)\b|max-snippet:\s*0/i.test(
+      xRobotsTag ?? "",
+    ) &&
+    !/\b(private|no-store)\b/i.test(headers.get("cache-control") ?? "")
+    ? documentCollector(url)
+    : undefined;
+}
+
+function auditSample(
+  collector: ReturnType<typeof documentCollector> | undefined,
+  analysis: PageAnalysis,
+  headerCanonicalUrl: string | null,
+  body: string,
+) {
+  const { url, canonical } = analysis;
+  if (
+    !collector ||
+    analysis.javascriptShell ||
+    new URL(url).username ||
+    new URL(url).password ||
+    (headerCanonicalUrl && headerCanonicalUrl !== url) ||
+    (canonical &&
+      normalizeUrl(canonical, url, { keepTrackingParams: true }) !== url)
+  )
+    return;
+  const almostFull = MAX_HTML_BYTES - 4;
+  return collector.finish(
+    body.length * 3 >= almostFull &&
+      new TextEncoder().encode(body).length >= almostFull,
+  );
+}
+
 /** Null leaves this URL deferred when the shared cooldown stops its fetch. */
 export async function crawlPage(
   url: string,
@@ -241,7 +282,19 @@ export async function crawlPage(
     // a static import would evaluate it in every isolate's baseline heap,
     // not just when an audit actually crawls.
     const { analyzeHtml } = await import("@/server/lib/audit/page-analyzer");
-    const analysis = analyzeHtml(body, url, statusCode, responseTimeMs);
+    const collector = collectForAudit(
+      url,
+      statusCode,
+      xRobotsTag,
+      response.headers,
+    );
+    const analysis = analyzeHtml(
+      body,
+      url,
+      statusCode,
+      responseTimeMs,
+      collector,
+    );
     // Rendered HTML can still be the loading shell (a weak render), so the
     // same check applies whether or not the page was rendered.
     const javascriptShell = analysis.javascriptShell === true;
@@ -262,6 +315,12 @@ export async function crawlPage(
       statusCode,
       fetchClass,
       redirectUrl: null,
+      document: await auditSample(
+        collector,
+        analysis,
+        headerCanonicalUrl,
+        body,
+      ),
       title: analysis.title,
       metaDescription: analysis.metaDescription,
       canonicalUrl: analysis.canonical

@@ -51,14 +51,19 @@ export type Document = {
   title: string;
   description: string;
   passages: string[];
+  revision?: string;
 };
 
 // Share exactly the same term statistics and length normalization for pages
 // and individual passages. The two indexes have different document lengths.
-export function termIndex<T>(pages: T[], content: (page: T) => string) {
+export function termIndex<T>(
+  pages: T[],
+  content: (page: T) => string,
+  count = (page: T) => frequencies(content(page)),
+) {
   const df = new Map<string, number>();
   const docs = pages.map((page) => {
-    const counts = frequencies(content(page));
+    const counts = count(page);
     let size = 0;
     for (const [term, n] of counts) {
       df.set(term, (df.get(term) ?? 0) + 1);
@@ -85,13 +90,33 @@ export function termIndex<T>(pages: T[], content: (page: T) => string) {
   return { docs, df, idf, rank };
 }
 
+const content = (page: Document) =>
+  [page.title, page.title, page.description, ...page.passages].join(" ");
+
 // Explicit semantic analysis (ESA). Each audited document is a concept.
 // A term points to the pages it occurs on. Summing those vectors for a text
 // lets two words meet through a page that uses both, even without a literal hit.
-export function hybridIndex(pages: Document[]) {
-  const { docs, df, idf, rank } = termIndex(pages, (page) =>
-    [page.title, page.title, page.description, ...page.passages].join(" "),
-  );
+export type TermCache = Map<
+  string,
+  { key: string; counts: Map<string, number> }
+>;
+export function hybridIndex(pages: Document[], cache?: TermCache) {
+  // Only cache audited content. Global document frequencies and vectors must
+  // always reflect the current corpus, including pages removed since last run.
+  const next: TermCache = new Map();
+  const { docs, df, idf, rank } = termIndex(pages, content, (page) => {
+    if (!cache || !page.revision) return frequencies(content(page));
+    const key = JSON.stringify([page.revision, page.title, page.description]);
+    const entry = cache.get(page.url);
+    const counts =
+      entry?.key === key ? entry.counts : frequencies(content(page));
+    next.set(page.url, { key, counts });
+    return counts;
+  });
+  if (cache) {
+    cache.clear();
+    for (const [url, entry] of next) cache.set(url, entry);
+  }
   const weight = (term: string, n: number) => idf(term) * (1 + Math.log(n));
   const concepts = new Map<string, Vector>();
   for (const [id, doc] of docs.entries()) {

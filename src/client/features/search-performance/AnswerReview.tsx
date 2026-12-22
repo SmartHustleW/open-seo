@@ -76,8 +76,7 @@ export function AnswerReview({
       ) : (
         <p role="status">
           Matched {matched.length} of {data.questions.length} queries across{" "}
-          {fmtInt(data.passages)} of {fmtInt(data.totalPassages)} imported
-          passages.
+          {fmtInt(data.passages)} of {fmtInt(data.totalPassages)} body passages.
         </p>
       )}
       <div className="sp-answer-layout">
@@ -132,7 +131,7 @@ export function AnswerReview({
         <summary>How to read citation candidates</summary>
         <p>
           Up to six priority queries and three suggested angles. Each candidate
-          must mention the subject and match the intent wording in one imported
+          must mention the subject and match the intent wording in one body
           segment with at least two distinct terms beyond the subject. BM25
           ranks up to three distinct page excerpts per query. Passage numbers
           start at one on each page.
@@ -144,14 +143,14 @@ export function AnswerReview({
         </p>
         <p>
           Wording overlap compares three-token phrases with the closest passage
-          on another imported page mentioning the subject. At 70% or higher,
+          on another sampled page mentioning the subject. At 70% or higher,
           review repetition. Different wording alone cannot establish
           information gain.
         </p>
         <p>
           Reported schema types guide manual checks. Markup must reflect visible
           content. No special AI markup is required. While this tab is selected,
-          the brief includes the top lead per query and omits imported text.
+          the brief includes the top lead per query and omits sampled text.
         </p>
       </details>
     </>

@@ -1927,3 +1927,9 @@
     overscroll-behavior: contain;
   }
 }
+.sp-audit-evidence .sp-sem-finding {
+  padding-block: 10px;
+}
+.sp-audit-evidence summary {
+  font-size: var(--o-t-xs);
+}

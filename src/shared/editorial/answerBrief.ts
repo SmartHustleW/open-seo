@@ -74,7 +74,7 @@ export function answerNotes(report: AnswerReport, zh: boolean) {
       "Research leads only. Read the original pages before citing. Suggested queries have no measured demand here.",
       "仅供研究，引用前需核对原文。建议查询没有实测需求数据。",
     ),
-    t("Imported passages reviewed", "已核查的导入段落") +
+    t("Passages reviewed", "已核查的段落") +
       " · " +
       report.passages +
       "/" +

@@ -101,6 +101,20 @@ function briefLinks(
   return links;
 }
 
+function reviewTask(
+  analysis: Analysis | undefined,
+  primary: string,
+  lowCtr: boolean,
+) {
+  const finding = analysis?.findings.find(
+    (row) => clean(row.query) === primary,
+  );
+  if (finding?.status === "Possible gap") return { kind: "Check coverage" };
+  if (finding?.changed) return { kind: "Review update" };
+  if (finding?.signal) return { kind: lowCtr ? "Review CTR" : "Review page" };
+  return {};
+}
+
 export function buildContentBrief(
   map: BriefMap,
   target: BriefTarget,
@@ -380,6 +394,7 @@ export function buildContentBrief(
       language: lang,
       brief: markdown,
       ...assignment(focus, comparison, topic),
+      ...reviewTask(analysis, primary, !!focus?.lowCtr),
       suggestedPage: page,
     },
   };

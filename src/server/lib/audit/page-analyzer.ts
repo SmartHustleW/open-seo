@@ -10,6 +10,7 @@
  * on a 128MB isolate that was the audit engine's dominant OOM cause. The
  * tokenizer keeps only the accumulated text and extracted fields in memory.
  */
+import type { documentCollector } from "./document-collector";
 import { Parser } from "htmlparser2";
 import { normalizeUrl, isSameOrigin } from "./url-utils";
 import type { PageAnalysis, PageLink } from "./types";
@@ -121,8 +122,9 @@ export function analyzeHtml(
   pageUrl: string,
   statusCode: number,
   responseTimeMs: number,
-  redirectUrl: string | null = null,
+  input: string | null | ReturnType<typeof documentCollector> = null,
 ): PageAnalysis {
+  const collector = typeof input === "object" ? input : null;
   let title: string | null = null;
   let titleDepth = 0;
   let titleDone = false;
@@ -215,6 +217,7 @@ export function analyzeHtml(
   const parser = new Parser(
     {
       onopentag(name, attribs) {
+        collector?.open(name, attribs, BLOCK_TAGS.has(name));
         if (NON_CONTENT_TAGS.has(name)) {
           suppressDepth += 1;
         }
@@ -286,6 +289,7 @@ export function analyzeHtml(
         }
       },
       ontext(text) {
+        collector?.text(text);
         if (suppressDepth > 0) return;
         if (titleDepth > 0) {
           if (title !== null) title += text;
@@ -296,6 +300,7 @@ export function analyzeHtml(
         addVisibleText(text);
       },
       onclosetag(name) {
+        collector?.close(name, BLOCK_TAGS.has(name));
         if (NON_CONTENT_TAGS.has(name) && suppressDepth > 0) {
           suppressDepth -= 1;
         }
@@ -331,7 +336,7 @@ export function analyzeHtml(
   return {
     url: pageUrl,
     statusCode,
-    redirectUrl,
+    redirectUrl: typeof input === "string" ? input : null,
     responseTimeMs,
     title: (title ?? "").trim(),
     metaDescription: metaDescription ?? "",

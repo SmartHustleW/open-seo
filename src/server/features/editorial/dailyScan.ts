@@ -1,3 +1,14 @@
+import {
+  latestForHosts,
+  readDocuments,
+} from "../audit/repositories/auditDocuments";
+import { safeHostname } from "@/shared/safe-url";
+import { eligiblePages, sources } from "@/shared/editorial/semanticSource";
+import {
+  semanticCorpus,
+  originOf,
+  analyzeTopic,
+} from "@/shared/editorial/semanticAnalysis";
 import { EditorialRepository as repository } from "./EditorialRepository";
 import { checkCapacity } from "./EditorialService";
 import { ProjectService } from "@/server/features/projects/services/ProjectService";
@@ -75,16 +86,34 @@ async function scan({ queue, role, organizationId }: Due, now: Date) {
     (await GscService.getConnection(projectId))?.siteUrl !== property
   )
     throw new Error("Search Console property changed");
-  const topics = buildTopicMap(
-    buildStrikingDistanceRows(keywords.rows).rows,
-    [],
-  );
+  const rows = buildStrikingDistanceRows(keywords.rows).rows;
+  const urls = Array.from(new Set(rows.map((r) => r.page)));
+  const run = urls.length
+    ? await latestForHosts(projectId, new Set(urls.map(safeHostname)))
+    : undefined;
+  const sample = run ? (await readDocuments(projectId, run.id, urls)).rows : [];
+  const accepted = eligiblePages(sample, property);
+  const inventory = sources(accepted, new Map<string, never>(), sample);
+  const topics = buildTopicMap(rows, Array.from(accepted.values()));
+  const corpora = new Map<string, ReturnType<typeof semanticCorpus>>();
   const keys = new Set(before.tasks.map(identity));
   const items = [];
   for (const topic of topics) {
     if (items.length >= 5 || before.tasks.length + items.length >= 250) break;
+    const origin = originOf(topic);
+    if (origin && inventory.size && !corpora.has(origin))
+      corpora.set(origin, semanticCorpus(origin, topics, inventory));
+    const corpus = origin ? corpora.get(origin) : undefined;
+    const analysis = corpus?.docs.size
+      ? analyzeTopic(topic, corpus, property)
+      : undefined;
     const { task } = buildContentBrief(
-      { topics, range, auditDate: null },
+      {
+        topics,
+        range,
+        auditDate: analysis && run ? run.startedAt.slice(0, 10) : null,
+        analysis,
+      },
       { topic },
       /\p{Script=Han}/u.test(topic.entity) ? "zh" : "en",
     );

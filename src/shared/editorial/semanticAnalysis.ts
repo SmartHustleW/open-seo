@@ -1,12 +1,16 @@
 import { sort } from "remeda";
 import { queryAttribute, subject, type buildTopicMap } from "./buildTopicMap";
-import { hybridIndex, tokens } from "./hybridSearch";
+import { hybridIndex, tokens, type TermCache } from "./hybridSearch";
 import { cleanPage, type Source } from "./semanticSource";
 
 type Topic = ReturnType<typeof buildTopicMap>[number];
 type Overlap = { page: string; position: number; impressions: number };
 type Branch = Topic["branches"][number];
-type Signal = { url: string; source: "Metadata" | "Passage"; text: string };
+type Signal = {
+  url: string;
+  source: "Metadata" | "Passage" | "Audit passage";
+  text: string;
+};
 type Edge = { from: string; relation: string; to: string };
 type Node = { id: string; kind: string; label: string };
 
@@ -28,7 +32,13 @@ function evidence(
   if (matches(metadata))
     return { url: doc.url, source: "Metadata", text: metadata };
   const passage = doc.passages.find(matches);
-  return passage ? { url: doc.url, source: "Passage", text: passage } : null;
+  return passage
+    ? {
+        url: doc.url,
+        source: doc.snapshot && !doc.manualText ? "Audit passage" : "Passage",
+        text: passage,
+      }
+    : null;
 }
 
 function originOf(topic: Topic) {
@@ -40,6 +50,7 @@ export function semanticCorpus(
   origin: string | null,
   topics: Topic[],
   inventory: Map<string, Source>,
+  cache?: TermCache,
 ) {
   const pages = Array.from(inventory.values()).filter(
     (d) => new URL(d.url).origin === origin,
@@ -62,7 +73,7 @@ export function semanticCorpus(
     }),
     (a, b) => (b.salience ?? 0) - (a.salience ?? 0) || b.demand - a.demand,
   );
-  return { origin, docs, entities, search: hybridIndex(pages) };
+  return { origin, docs, entities, search: hybridIndex(pages, cache) };
 }
 
 type Corpus = ReturnType<typeof semanticCorpus>;
@@ -141,6 +152,8 @@ function assess(
     status,
     signal,
     competing,
+    changed: primary?.snapshot?.changed ?? null,
+    truncated: !!primary?.snapshot?.truncated && !primary.manualText,
   };
 }
 type Finding = ReturnType<typeof assess>;
@@ -165,7 +178,7 @@ function linksFor(pillar: string | null, findings: Finding[], corpus: Corpus) {
       from: from.url,
       to,
       anchor: row.query,
-      checked: !!from.links,
+      checked: !!from.links && !from.partialLinks,
     });
   }
   return links;

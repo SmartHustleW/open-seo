@@ -1,3 +1,5 @@
+import { useDocuments, AuditEvidence } from "./AuditEvidence";
+import type { TermCache } from "@/shared/editorial/hybridSearch";
 import { answerResearch } from "@/shared/editorial/answerResearch";
 import { AnswerReview } from "./AnswerReview";
 import { useMemo, useState } from "react";
@@ -23,10 +25,58 @@ import {
 import { AddTasksButton } from "./AgentQueue";
 import { Coverage, Graph, SearchResults } from "./SemanticDetails";
 
-type Props = BriefMap & { property: string; pages: AuditPage[]; total: number };
+type Props = BriefMap & {
+  projectId: string;
+  auditId?: string;
+  property: string;
+  pages: AuditPage[];
+  total: number;
+};
 type View = "coverage" | "search" | "graph" | "answers";
 
-function SemanticDialog({ map, close }: { map: Props; close: () => void }) {
+function Methods({ map }: { map: Props }) {
+  return (
+    <details className="sp-sem-help">
+      <summary>Method and limits</summary>
+      <p>
+        Loaded {map.pages.length} of {map.total} audit URLs. Only successful
+        indexable pages in this property and origin are searchable. URLs with
+        parameters or conflicting canonicals are excluded.
+      </p>
+      <p>
+        Coverage weights queries by impressions on their ranking page. A subject
+        and its requested attribute must appear together in metadata or one body
+        passage on an eligible page. Unverified queries are excluded. Read the
+        page before concluding that an answer is missing.
+      </p>
+      <p>
+        Salience combines 70% share of impressions among visible topics on this
+        origin and 30% share of titles mentioning the subject. These editorial
+        estimates do not measure Google authority or predict rankings.
+      </p>
+      <p>
+        Overlaps use the second GSC URL flagged for comparable impressions and
+        position. Shared intent means both pages match the wording. Check intent
+        and canonical tags before consolidation.
+      </p>
+      <p>
+        Hybrid scores combine 60% normalized BM25 and 40% cosine similarity of
+        local TF-IDF concept vectors. Pages form the context vocabulary. Scores
+        are relative to this query and sample.
+      </p>
+    </details>
+  );
+}
+
+function SemanticDialog({
+  map,
+  close,
+  cache,
+}: {
+  cache: TermCache;
+  map: Props;
+  close: () => void;
+}) {
   const [topicId, setTopic] = useState(map.topics[0].id);
   const [view, setView] = useState<View>("coverage");
   const [search, setSearch] = useState("");
@@ -39,14 +89,23 @@ function SemanticDialog({ map, close }: { map: Props; close: () => void }) {
   const topic = map.topics.find((t) => t.id === topicId) ?? map.topics[0];
   const origin = originOf(topic);
   const { property, pages, topics } = map;
+  const saved = useDocuments(
+    map.projectId,
+    map.auditId,
+    topics.flatMap((t) => t.branches.map((b) => b.page)),
+  );
   const accepted = useMemo(
     () => eligiblePages(pages, property),
     [pages, property],
   );
-  const inventory = useMemo(() => sources(accepted, extra), [accepted, extra]);
+  const inventory = useMemo(
+    () => sources(accepted, extra, saved.data?.rows),
+    [accepted, extra, saved.data],
+  );
   const corpus = useMemo(
-    () => semanticCorpus(origin, topics, inventory),
-    [origin, topics, inventory],
+    () =>
+      semanticCorpus(origin, topics, inventory, saved.data ? cache : undefined),
+    [origin, topics, inventory, saved.data, cache],
   );
   const report = useMemo(
     () => analyzeTopic(topic, corpus, property),
@@ -146,16 +205,18 @@ function SemanticDialog({ map, close }: { map: Props; close: () => void }) {
             onChange={setLanguage}
           />
           <AddTasksButton
+            disabled={saved.isLoading}
             property={property}
             make={() => [brief().task]}
             onAdded={close}
           />
-          <Btn size="sm" onClick={download}>
+          <Btn size="sm" disabled={saved.isLoading} onClick={download}>
             {answers ? "Evidence JSON" : "Graph JSON"}
           </Btn>
           <Btn
             size="sm"
             variant="primary"
+            disabled={saved.isLoading}
             onClick={() =>
               downloadFile(
                 brief().markdown,
@@ -224,6 +285,7 @@ function SemanticDialog({ map, close }: { map: Props; close: () => void }) {
           eligible pages with text on this origin ·{" "}
           {map.auditDate ? "Audit " + map.auditDate : "No matching audit"}
         </p>
+        <AuditEvidence query={saved} corpus={corpus} />
         {!corpus.docs.size && (
           <p role="status">
             No eligible text. Check the latest completed site audit before
@@ -251,37 +313,7 @@ function SemanticDialog({ map, close }: { map: Props; close: () => void }) {
         {answers ? (
           <AnswerReview data={answers} corpus={corpus} />
         ) : (
-          <details className="sp-sem-help">
-            <summary>Method and limits</summary>
-            <p>
-              Loaded {pages.length} of {map.total} audit URLs. Only successful
-              indexable pages in this property and origin are searchable. URLs
-              with parameters or conflicting canonicals are excluded.
-            </p>
-            <p>
-              Coverage weights queries by impressions on their ranking page. A
-              subject and its requested attribute must appear together in
-              metadata or one imported passage on an eligible page. Unverified
-              queries are excluded. Read the page before concluding that an
-              answer is missing.
-            </p>
-            <p>
-              Salience combines 70% share of impressions among visible topics on
-              this origin and 30% share of titles mentioning the subject. These
-              editorial estimates do not measure Google authority or predict
-              rankings.
-            </p>
-            <p>
-              Overlaps use the second GSC URL flagged for comparable impressions
-              and position. Shared intent means both pages match the wording.
-              Check intent and canonical tags before consolidation.
-            </p>
-            <p>
-              Hybrid scores combine 60% normalized BM25 and 40% cosine
-              similarity of local TF-IDF concept vectors. Pages form the context
-              vocabulary. Scores are relative to this query and sample.
-            </p>
-          </details>
+          <Methods map={map} />
         )}
       </div>
       <div className="sp-sem-input">
@@ -340,6 +372,7 @@ export function SemanticButton({
   disabled: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [cache] = useState<TermCache>(() => new Map());
   return (
     <>
       <Btn
@@ -351,7 +384,13 @@ export function SemanticButton({
       </Btn>
       {open && map.topics.length > 0 && (
         <SemanticDialog
-          key={JSON.stringify([map.property, map.auditDate, map.range])}
+          key={JSON.stringify([
+            map.property,
+            map.auditId,
+            map.auditDate,
+            map.range,
+          ])}
+          cache={cache}
           map={map}
           close={() => setOpen(false)}
         />

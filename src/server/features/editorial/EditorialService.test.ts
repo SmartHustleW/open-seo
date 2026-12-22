@@ -85,6 +85,8 @@ beforeEach(() => {
     CREATE TABLE user(id text PRIMARY KEY);
     CREATE TABLE projects(id text PRIMARY KEY, organization_id text,archived_at text);
     CREATE TABLE member(user_id text,organization_id text, role text);
+    CREATE TABLE audits(id text PRIMARY KEY,project_id text,start_url text,status text,started_at text);
+    CREATE TABLE audit_pages(id text PRIMARY KEY,audit_id text,url text,title text,meta_description text,status_code integer,is_indexable integer,fetch_class text,canonical_url text,header_canonical_url text);
     CREATE TABLE gsc_connections(project_id text,site_url text);
     INSERT INTO user VALUES ('user_123'),('other');
     INSERT INTO projects VALUES ('project_1','org_123',NULL),('project_2','org_123',NULL);
@@ -93,6 +95,9 @@ beforeEach(() => {
   `);
   state.database.exec(
     readFileSync("drizzle/sqlite/0085_editorial_queue.sql", "utf8"),
+  );
+  state.database.exec(
+    readFileSync("drizzle/sqlite/0086_audit_documents.sql", "utf8"),
   );
   state.getConnection.mockResolvedValue({ siteUrl: scope.property });
   state.getAccessibleProject.mockResolvedValue({ id: scope.projectId });
@@ -236,6 +241,40 @@ describe("editorial queue persistence", () => {
 });
 
 describe("daily discovery", () => {
+  it("uses the latest comparable sample for updates and coverage reviews without copying page text", async () => {
+    state.database?.exec(`INSERT INTO audits VALUES
+      ('now','project_1','https://example.com/','completed','2026-10-08'),
+      ('old','project_1','https://example.com/','completed','2026-10-01');
+      INSERT INTO audit_pages VALUES
+      ('oldPage','old','https://example.com/tool','Converter',NULL,200,1,'ok',NULL,NULL),
+      ('newPage','now','https://example.com/tool','Converter',NULL,200,1,'ok',NULL,NULL),
+      ('unrelated','now','https://example.com/cards','Cards',NULL,200,1,'ok',NULL,NULL);
+      INSERT INTO audit_documents VALUES
+      ('oldPage','abc','Old text',0,0,0),
+      ('newPage','def','Currency converter guide. Confidential example.',0,0,0),
+      ('unrelated','xyz','Our bank cards',0,0,0);`);
+    await service.edit(scope, 0, enable);
+    const metrics = { clicks: 8, impressions: 200, ctr: 0.04, position: 8 };
+    state.getPerformance.mockResolvedValueOnce({
+      siteUrl: scope.property,
+      rows: [
+        {
+          ...metrics,
+          keys: ["currency converter guide", scope.property + "tool"],
+        },
+        { ...metrics, keys: ["bank cards pricing", scope.property + "cards"] },
+      ],
+    });
+    await scanEditorialQueues();
+    const { tasks } = await service.view(scope);
+    expect(tasks.map((t) => t.kind)).toEqual(
+      expect.arrayContaining(["Check coverage", "Review update"]),
+    );
+    expect(tasks.find((t) => t.kind === "Review update")?.brief).toContain(
+      "Audit passage matched",
+    );
+    expect(JSON.stringify(tasks)).not.toContain("Confidential example");
+  });
   it("reads two final GSC windows once, adds a brief and reports weekly clicks", async () => {
     await service.edit(scope, 0, enable);
     const metrics = { clicks: 8, impressions: 200, ctr: 0.04, position: 8 };

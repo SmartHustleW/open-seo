@@ -5,6 +5,7 @@ import {
   real,
   index,
   uniqueIndex,
+  primaryKey,
 } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { PAGE_FETCH_CLASSES } from "@/shared/audit-fetch-class";
@@ -177,8 +178,32 @@ export const auditPages = sqliteTable(
   (table) => [index("audit_pages_audit_url_idx").on(table.auditId, table.url)],
 );
 
-// Link edges live in the per-audit AuditScratchpad Durable Object for the
-// duration of the crawl; they are never persisted to the app DB.
+// The full crawl graph stays in the scratchpad. Only a bounded editorial
+// sample belongs to a page, with the same lifetime as the audit.
+export const auditDocuments = sqliteTable("audit_documents", {
+  pageId: text("page_id")
+    .primaryKey()
+    .references(() => auditPages.id, { onDelete: "cascade" }),
+  fingerprint: text("fingerprint").notNull(),
+  body: text("body").notNull(),
+  truncated: integer("truncated", { mode: "boolean" }).notNull(),
+  partialLinks: integer("partial_links", { mode: "boolean" }).notNull(),
+  partialSchema: integer("partial_schema", { mode: "boolean" }).notNull(),
+});
+
+export const auditDocumentItems = sqliteTable(
+  "audit_document_items",
+  {
+    pageId: text("page_id")
+      .notNull()
+      .references(() => auditDocuments.pageId, { onDelete: "cascade" }),
+    ordinal: integer("ordinal").notNull(),
+    kind: text("kind").notNull(),
+    label: text("label").notNull(),
+    target: text("target"),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.ordinal] })],
+);
 
 // One row per (issue type, affected page)
 export const auditIssues = sqliteTable(

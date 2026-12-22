@@ -51,6 +51,8 @@ export const {
   audits,
   auditSchedules,
   auditPages,
+  auditDocuments,
+  auditDocumentItems,
   auditIssues,
   auditLighthouseResults,
   retiredChats,

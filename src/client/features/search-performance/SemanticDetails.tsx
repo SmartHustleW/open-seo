@@ -74,7 +74,7 @@ export function Coverage({
         <p key={link.to}>
           <PageLink url={link.from} /> → <PageLink url={link.to} /> · “
           {link.anchor}” ·{" "}
-          {link.checked ? "Absent from imported links" : "Check existing links"}
+          {link.checked ? "Absent from sampled links" : "Check existing links"}
         </p>
       ))}
     </>

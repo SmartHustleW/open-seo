@@ -15,7 +15,8 @@ import {
   auditPages,
   projects,
 } from "@/db/schema";
-import { executeInBatches } from "@/db/runBatch";
+import { documentWrites, pageWrite } from "./auditDocuments";
+import { executeInBatches, runBatch } from "@/db/runBatch";
 import { AuditScheduleQueries } from "./auditScheduleQueries";
 import { insertIssues } from "./auditIssueWrites";
 import { deterministicAuditRowId } from "@/server/lib/audit/ids";
@@ -187,45 +188,14 @@ async function insertCrawledBatch(
   pages: CrawledPageResult[],
   issues: DetectedIssue[],
 ) {
-  await executeInBatches(pages, (tx, page) => {
-    const dataColumns = {
-      url: page.url,
-      statusCode: page.statusCode,
-      redirectUrl: page.redirectUrl,
-      title: page.title,
-      metaDescription: page.metaDescription,
-      canonicalUrl: page.canonicalUrl,
-      robotsMeta: page.robotsMeta,
-      xRobotsTag: page.xRobotsTag,
-      headerCanonicalUrl: page.headerCanonicalUrl,
-      ogTitle: page.ogTitle,
-      ogDescription: page.ogDescription,
-      ogImage: page.ogImage,
-      h1Count: page.h1Count,
-      h2Count: page.h2Count,
-      h3Count: page.h3Count,
-      h4Count: page.h4Count,
-      h5Count: page.h5Count,
-      h6Count: page.h6Count,
-      wordCount: page.wordCount,
-      contentHash: page.contentHash,
-      imagesTotal: page.imagesTotal,
-      imagesMissingAlt: page.imagesMissingAlt,
-      internalLinkCount: page.links.filter((l) => l.isInternal).length,
-      externalLinkCount: page.links.filter((l) => !l.isInternal).length,
-      hasStructuredData: page.hasStructuredData,
-      isIndexable: page.isIndexable,
-      fetchClass: page.fetchClass,
-      crawlDepth: page.crawlDepth,
-      inSitemap: page.inSitemap,
-      responseTimeMs: page.responseTimeMs,
-    };
-    return tx
-      .insert(auditPages)
-      .values({ id: page.id, auditId, ...dataColumns })
-      .onConflictDoUpdate({ target: auditPages.id, set: dataColumns });
-  });
-
+  // At most ten statements per page including the bounded detail inserts.
+  for (let i = 0; i < pages.length; i += 8)
+    await runBatch((tx) =>
+      pages.slice(i, i + 8).flatMap((page) => {
+        const upsert = pageWrite(tx, auditId, page);
+        return [upsert, ...documentWrites(tx, page)];
+      }),
+    );
   await insertIssues(auditId, issues);
 }
 
