@@ -9,6 +9,7 @@ import {
   optionalMetaOutputSchema,
 } from "@/server/mcp/output-schemas";
 import { withMcpProjectAuth } from "@/server/mcp/project-auth";
+import { keywordProvidersSchema } from "@/shared/keyword-research-cache";
 import { resolveMarket } from "@/shared/keyword-locations";
 import {
   formatMcpTable,
@@ -126,6 +127,7 @@ export const researchKeywordsTool = {
               ok: z.literal(true),
               rowCount: z.number(),
               source: z.string(),
+              providers: keywordProvidersSchema,
               usedFallback: z.boolean(),
               rows: z.array(looseObjectOutputSchema),
             })
@@ -176,6 +178,7 @@ export const researchKeywordsTool = {
             locationName: item.locationName,
             rowCount: data.rows.length,
             source: data.source,
+            providers: data.providers,
             usedFallback: data.usedFallback,
             rows: data.rows.map(toResearchRow),
           };
@@ -210,7 +213,7 @@ export const researchKeywordsTool = {
           return `${header}\n${formatMcpTable(r.rows, RESEARCH_COLUMNS, budget)}`;
         })
         .join("\n\n") +
-      `\n\nResearched ${okCount} of ${results.length} seeds${failCount > 0 ? ` (${failCount} failed)` : ""}. Columns: volume = monthly searches, KD = keyword difficulty (0-100), CPC in USD, competition = paid competition (0-1); "—" = unavailable. Google Ads close variants may share search volumes; do not add their volumes together.`;
+      `\n\nResearched ${okCount} of ${results.length} seeds${failCount > 0 ? ` (${failCount} failed)` : ""}. DataForSEO supplies both Labs and Google Ads data. Columns: volume = monthly searches, KD = keyword difficulty (0-100), CPC in USD, competition = paid competition (0-1); "—" = unavailable. Google Ads close variants may share search volumes; do not add their volumes together.`;
 
     return mcpResponse({
       text,

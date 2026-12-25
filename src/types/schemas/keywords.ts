@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { seedSourceIds } from "@/shared/keyword-suggestions";
 import { TAG_COLOR_KEYS } from "@/shared/tag-colors";
 import {
   booleanSearchParamSchema,
@@ -91,6 +92,16 @@ export const removeSavedKeywordsSchema = z.object({
   projectId: z.string().min(1),
   savedKeywordIds: z.array(z.string().min(1)).min(1).max(2000),
 });
+
+export const seedSourcesSchema = z
+  .array(z.enum(seedSourceIds))
+  .min(1)
+  .max(seedSourceIds.length)
+  .refine(
+    (ids) => new Set(ids).size === ids.length,
+    "Choose each source only once.",
+  )
+  .optional();
 
 export const keywordSuggestionsSchema = z.object({
   projectId: z.string().min(1),

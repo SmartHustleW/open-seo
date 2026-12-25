@@ -1,6 +1,6 @@
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
-import { expect, it, vi } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import { KeywordResearchRepository } from "./KeywordResearchRepository";
 
 vi.mock("cloudflare:workers", () => ({ env: { DATABASE_PROVIDER: "d1" } }));
@@ -51,5 +51,26 @@ it("batch-updates only the selected market and keeps the last value of a duplica
     { location_code: 2826, n: 1, total: 0 },
     { location_code: 2840, n: 12, total: 108 },
   ]);
-  client.close();
+});
+
+afterAll(() => client.close());
+
+it("reads recent saved seeds only for the authorized project and market", async () => {
+  await client.execute(`CREATE TABLE saved_keywords (
+    project_id TEXT, keyword TEXT, location_code INTEGER, language_code TEXT, created_at TEXT
+  )`);
+  await client.execute(`INSERT INTO saved_keywords VALUES
+  ('b','other project',2840,'en','2026-03-10'),
+  ('a','other country',2826,'en','2026-03-09'),
+  ('a','other language',2840,'es','2026-03-08'),
+  ('a','older',2840,'en','2026-03-01'),
+  ('a','beta',2840,'en','2026-03-02'),
+  ('a','alpha',2840,'en','2026-03-02')`);
+  expect(
+    await KeywordResearchRepository.listSavedSeeds({
+      projectId: "a",
+      locationCode: 2840,
+      languageCode: "en",
+    }),
+  ).toEqual([{ keyword: "alpha" }, { keyword: "beta" }, { keyword: "older" }]);
 });

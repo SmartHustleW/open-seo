@@ -108,6 +108,24 @@ async function upsertKeywordMetrics(
   );
 }
 
+// Keep the seed read bounded and independent of metric and tag joins.
+async function listSavedSeeds(
+  market: Pick<Metric, "projectId" | "locationCode" | "languageCode">,
+) {
+  return db
+    .select({ keyword: savedKeywords.keyword })
+    .from(savedKeywords)
+    .where(
+      and(
+        eq(savedKeywords.projectId, market.projectId),
+        eq(savedKeywords.locationCode, market.locationCode),
+        eq(savedKeywords.languageCode, market.languageCode),
+      ),
+    )
+    .orderBy(desc(savedKeywords.createdAt), asc(savedKeywords.keyword))
+    .limit(100);
+}
+
 async function countSavedKeywords(projectId: string) {
   const [result] = await db
     .select({ value: count() })
@@ -378,6 +396,7 @@ async function removeSavedKeywords(
 export const KeywordResearchRepository = {
   upsertKeywordMetrics,
   countSavedKeywords,
+  listSavedSeeds,
   saveKeywordsToProject,
   countSavedKeywordsForOrganization,
   listSavedKeywordRowsByKeywords,

@@ -18,6 +18,7 @@ import {
   updateSavedKeywordTagSchema,
   updateSavedKeywordTagsSchema,
   keywordSuggestionsSchema,
+  seedSourcesSchema,
 } from "@/types/schemas/keywords";
 import { KeywordResearchService } from "@/server/features/keywords/services/KeywordResearchService";
 import { KeywordSuggestionService } from "@/server/features/keywords/services/KeywordSuggestionService";
@@ -211,12 +212,12 @@ export const getSerpAnalysis = createServerFn({ method: "POST" })
     }),
   );
 
-/** Searches worth running for the project: free, from saved topics and Search Console. */
+/** Searches worth running for the project: free, from selected project sources. */
 export const getKeywordSuggestions = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
-  .validator(keywordSuggestionsSchema)
-  .handler(({ context }) =>
-    KeywordSuggestionService.getSuggestions(context.project),
+  .validator(keywordSuggestionsSchema.extend({ sources: seedSourcesSchema }))
+  .handler(({ context, data }) =>
+    KeywordSuggestionService.getSuggestions(context.project, data.sources),
   );
 
 /** Paid: researches the website once to save topics for a project without any. */

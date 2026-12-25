@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GscNotConnectedError } from "@/server/lib/gscErrors";
+import { GscApiError, GscNotConnectedError } from "@/server/lib/gscErrors";
 import { KeywordSuggestionReason } from "@/shared/keyword-suggestions";
 
 const {
@@ -8,6 +8,7 @@ const {
   holdTaskCredits,
   isHosted,
   listResearchKeywords,
+  listSavedSeeds,
   research,
   writeResearchKeywords,
 } = vi.hoisted(() => ({
@@ -16,6 +17,7 @@ const {
   holdTaskCredits: vi.fn(),
   isHosted: vi.fn(),
   listResearchKeywords: vi.fn(),
+  listSavedSeeds: vi.fn(),
   research: vi.fn(),
   writeResearchKeywords: vi.fn(),
 }));
@@ -44,6 +46,12 @@ vi.mock(
 vi.mock(
   "@/server/features/ai-visibility/repositories/aiVisibilityConfigurationRepository",
   () => ({ writeResearchKeywords }),
+);
+vi.mock(
+  "@/server/features/keywords/repositories/KeywordResearchRepository",
+  () => ({
+    KeywordResearchRepository: { listSavedSeeds },
+  }),
 );
 vi.mock("@/server/features/gsc/services/GscService", () => ({
   GscService: { getPerformance },
@@ -86,6 +94,7 @@ const queryPage = (query: string, page: string, position: number) => ({
 describe("KeywordSuggestionService.getSuggestions", () => {
   beforeEach(() => {
     listResearchKeywords.mockResolvedValue([]);
+    listSavedSeeds.mockResolvedValue([]);
     getPerformance.mockRejectedValue(new GscNotConnectedError("project"));
   });
 
@@ -114,19 +123,108 @@ describe("KeywordSuggestionService.getSuggestions", () => {
         {
           keyword: "jeep lease",
           reason: KeywordSuggestionReason.CloseToTopThree,
+          sources: ["gsc"],
         },
         {
           keyword: "jeep wrangler lease",
           reason: KeywordSuggestionReason.CloseToPageOne,
+          sources: ["gsc", "topics"],
         },
         {
           keyword: "used jeep wrangler",
           reason: KeywordSuggestionReason.FromYourSite,
+          sources: ["topics"],
         },
       ],
       canGenerate: false,
       searchConsoleConnected: true,
+      sourceReports: [
+        { source: "gsc", state: "ready", contributed: 2 },
+        { source: "topics", state: "ready", contributed: 1 },
+      ],
     });
+  });
+
+  it("only reads opted-in sources and keeps the highest priority reason even at the cap", async () => {
+    listSavedSeeds.mockResolvedValue([
+      { keyword: " " },
+      { keyword: "Ｊｅｅｐ LEASE" },
+      ...Array.from({ length: 11 }, (_, i) => ({ keyword: "seed " + i })),
+    ]);
+    listResearchKeywords.mockResolvedValue(["jeep lease", "Jeep Lease"]);
+    const result = await KeywordSuggestionService.getSuggestions(project, [
+      "saved",
+      "topics",
+    ]);
+    expect(getPerformance).not.toHaveBeenCalled();
+    expect(listSavedSeeds).toHaveBeenCalledWith({
+      projectId: project.id,
+      locationCode: 2840,
+      languageCode: "en",
+    });
+    expect(result.searchConsoleConnected).toBeNull();
+    expect(result.suggestions).toHaveLength(10);
+    expect(result.suggestions[0]).toEqual({
+      keyword: "jeep lease",
+      reason: KeywordSuggestionReason.SavedKeyword,
+      sources: ["saved", "topics"],
+    });
+    expect(result.sourceReports.map((report) => report.contributed)).toEqual([
+      10, 0,
+    ]);
+  });
+
+  it("never suggests a paid generation if topics were skipped", async () => {
+    const result = await KeywordSuggestionService.getSuggestions(project, [
+      "saved",
+    ]);
+    expect(listResearchKeywords).not.toHaveBeenCalled();
+    expect(result.canGenerate).toBe(false);
+    expect(research).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [429, "rate_limited"],
+    [503, "unavailable"],
+    [403, "unavailable"],
+  ] as const)(
+    "keeps local topics after GSC HTTP %i without reporting a lost grant",
+    async (status, state) => {
+      getPerformance.mockRejectedValue(
+        new GscApiError(
+          status,
+          "private",
+          status === 403 ? "SERVICE_DISABLED" : undefined,
+        ),
+      );
+      listResearchKeywords.mockResolvedValue(["local topic"]);
+      const result = await KeywordSuggestionService.getSuggestions(project);
+      expect(result.sourceReports[0]).toEqual({
+        source: "gsc",
+        state,
+        contributed: 0,
+      });
+      expect(result.searchConsoleConnected).toBeNull();
+      expect(result.suggestions[0].keyword).toBe("local topic");
+      expect(listSavedSeeds).not.toHaveBeenCalled();
+      expect(JSON.stringify(result)).not.toContain("private");
+    },
+  );
+
+  it("distinguishes a connected property without matches from a missing grant", async () => {
+    getPerformance.mockResolvedValue({ rows: [] });
+    const result = await KeywordSuggestionService.getSuggestions(project, [
+      "gsc",
+    ]);
+    expect(result.searchConsoleConnected).toBe(true);
+    expect(result.sourceReports[0].state).toBe("empty");
+  });
+
+  it("keeps unexpected errors visible", async () => {
+    getPerformance.mockRejectedValue(new Error("invalid response"));
+    await expect(
+      KeywordSuggestionService.getSuggestions(project),
+    ).rejects.toThrow("invalid response");
   });
 
   it("offers generation to a project with a website but no topics", async () => {
@@ -134,6 +232,10 @@ describe("KeywordSuggestionService.getSuggestions", () => {
       suggestions: [],
       canGenerate: true,
       searchConsoleConnected: false,
+      sourceReports: [
+        { source: "gsc", state: "disconnected", contributed: 0 },
+        { source: "topics", state: "empty", contributed: 0 },
+      ],
     });
   });
 });
