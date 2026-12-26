@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import { formatLocationLabel } from "@/shared/keyword-locations";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
@@ -18,6 +18,12 @@ import { SearchBar } from "./SearchBar";
 import { SelectionDock } from "./SelectionDock";
 import { StartPanels } from "./StartPanels";
 import { LoadingPanels, NoResults, ResearchError } from "./States";
+
+const TrendsDialog = lazy(() =>
+  import("../trends/TrendsDialog").then((module) => ({
+    default: module.TrendsDialog,
+  })),
+);
 
 type Props = {
   controller: KeywordResearchControllerState;
@@ -46,6 +52,7 @@ export function KeywordResearchLayout({
   onResearch,
   onShowRecentSearches,
 }: Props) {
+  const [trendsOpen, setTrendsOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   usePageShortcuts({
@@ -97,7 +104,18 @@ export function KeywordResearchLayout({
           ) : (
             <PageHead
               title="Keyword Research"
-              actions={<AdsPlanner projectId={projectId} />}
+              actions={
+                <>
+                  <button
+                    type="button"
+                    className="o-btn o-btn-secondary o-sm"
+                    onClick={() => setTrendsOpen(true)}
+                  >
+                    Google Trends
+                  </button>
+                  <AdsPlanner projectId={projectId} />
+                </>
+              }
               description="Find keyword ideas, how often people search for them, and who ranks today."
             />
           )
@@ -111,6 +129,14 @@ export function KeywordResearchLayout({
           <StartPanels controller={controller} projectId={projectId} />
         )}
       </PageFrame>
+      {trendsOpen ? (
+        <Suspense fallback={null}>
+          <TrendsDialog
+            projectId={projectId}
+            onClose={() => setTrendsOpen(false)}
+          />
+        </Suspense>
+      ) : null}
       <SaveDialog controller={controller} />
     </>
   );
