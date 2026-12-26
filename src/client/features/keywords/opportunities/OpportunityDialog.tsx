@@ -16,6 +16,7 @@ import {
   type Snapshot,
   type Opportunity,
 } from "./scoring";
+import { TopicMapDialog } from "./TopicMapDialog";
 import { EvidencePanel } from "./EvidencePanel";
 
 type Review = Awaited<ReturnType<typeof reviewKeywordOpportunity>>;
@@ -94,6 +95,7 @@ function Opportunities({
 }: Props & { snapshot: Snapshot }) {
   const { market, gsc, saved } = snapshot;
   const [imports, setImports] = useState<Imports>({ ads: [], trends: [] });
+  const [showMap, setShowMap] = useState(false);
   const [error, setError] = useState("");
   const [reading, setReading] = useState(false);
   const [query, setQuery] = useState("");
@@ -149,6 +151,15 @@ function Opportunities({
       setReading(false);
     }
   }
+  if (showMap)
+    return (
+      <TopicMapDialog
+        projectId={projectId}
+        snapshot={snapshot}
+        rows={filtered}
+        onBack={() => setShowMap(false)}
+      />
+    );
   return (
     <GlassDialog
       title="Keyword opportunities"
@@ -162,8 +173,11 @@ function Opportunities({
       }
       actions={
         <>
-          <Btn onClick={onClose} disabled={busy}>
-            Close
+          <Btn
+            disabled={busy || !filtered.length}
+            onClick={() => setShowMap(true)}
+          >
+            Topical map
           </Btn>
           <Btn
             variant="primary"
