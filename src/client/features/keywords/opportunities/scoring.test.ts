@@ -26,6 +26,7 @@ const hit = {
 };
 const snapshot = {
   domain: "example.org",
+  draftOwner: "writer",
   market,
   saved: [saved],
   asOf: "2026-12-25",

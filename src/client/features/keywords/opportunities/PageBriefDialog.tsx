@@ -18,7 +18,10 @@ import {
 } from "./pageBrief";
 import { handoff } from "./briefHandoff";
 
+import { ArticleEditor } from "./ArticleEditor";
+
 type Entry = {
+  articles?: Partial<Record<Language, string>>;
   drafts?: Record<string, PageDraft>;
   results?: Parameters<typeof compareSnippets>[0];
   excerpt?: string;
@@ -61,6 +64,7 @@ export function PageBriefDialog({
     entry.language ?? (market.languageCode.startsWith("zh") ? "zh" : "en");
   const key = plan.method + "-" + language;
   const stored = entry.drafts?.[key];
+  const [editing, setEditing] = useState(false);
   const [useAI, setUseAI] = useState(true);
   const [confirm, setConfirm] = useState<"ai" | "serp" | null>(null);
   function update(changes: Entry) {
@@ -126,6 +130,21 @@ export function PageBriefDialog({
     snapshot,
     comparison,
   });
+  if (editing)
+    return (
+      <ArticleEditor
+        projectId={projectId}
+        snapshot={snapshot}
+        ctx={ctx}
+        draft={draft}
+        language={language}
+        session={entry.articles?.[language]}
+        onBack={(text) => {
+          update({ articles: { ...entry.articles, [language]: text } });
+          setEditing(false);
+        }}
+      />
+    );
   const isAI = confirm === "ai";
   return (
     <GlassDialog
@@ -169,6 +188,9 @@ export function PageBriefDialog({
             }}
           />
           <div className="ko-actions">
+            <Btn size="sm" onClick={() => setEditing(true)}>
+              Article editor
+            </Btn>
             {stored ? (
               <Seg
                 label="Draft"

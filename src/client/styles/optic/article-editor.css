@@ -1,0 +1,60 @@
+.aw textarea.o-input {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.aw .aw-editor {
+  font-size: 14px;
+}
+.aw summary {
+  cursor: pointer;
+  color: var(--o-info);
+}
+.aw h3 {
+  font-weight: 600;
+}
+.aw-checks,
+.aw-checks section,
+.aw-suggestion {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.aw-checks section,
+.aw-suggestion,
+.aw-approve {
+  padding: 14px;
+  border-radius: var(--o-r-ctl);
+  background: var(--o-slab);
+  border: 1px solid var(--o-slab-edge);
+}
+.aw-claim {
+  padding-top: 10px;
+  border-top: 1px solid var(--o-slab-edge);
+}
+.aw-approve {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.aw details p,
+.aw-claim p {
+  margin-top: 6px;
+}
+@media (max-width: 560px) {
+  .aw .tm-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aw .tm-counts > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .aw textarea.aw-editor {
+    max-height: 32vh;
+  }
+}
