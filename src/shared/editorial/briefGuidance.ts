@@ -1,4 +1,4 @@
-import { queryAttribute } from "./buildTopicMap";
+import { queryAttribute } from "./queryAttributes";
 
 // These are editorial prompts. The source queries supply the subject, never
 // the evidence for an answer.

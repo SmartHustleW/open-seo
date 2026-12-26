@@ -52,7 +52,10 @@ async function readGsc(projectId: string, country: string | undefined) {
 }
 
 export async function opportunitySnapshot(
-  project: Pick<EnsuredProject, "id" | "locationCode" | "languageCode">,
+  project: Pick<
+    EnsuredProject,
+    "id" | "locationCode" | "languageCode" | "domain"
+  >,
 ) {
   const { id: projectId, locationCode, languageCode } = project;
   const location = LOCATION_OPTIONS.find((item) => item.code === locationCode);
@@ -72,6 +75,7 @@ export async function opportunitySnapshot(
       languageCode,
       country: location?.label ?? "Unknown market",
     },
+    domain: project.domain,
     saved,
     gsc,
     asOf: new Date().toISOString().slice(0, 10),

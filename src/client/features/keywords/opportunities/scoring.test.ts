@@ -25,6 +25,7 @@ const hit = {
   clicks: 35,
 };
 const snapshot = {
+  domain: "example.org",
   market,
   saved: [saved],
   asOf: "2026-12-25",

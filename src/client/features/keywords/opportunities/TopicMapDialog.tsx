@@ -11,6 +11,8 @@ import { actions } from "@/shared/keyword-opportunities";
 import type { Snapshot, Opportunity } from "./scoring";
 import { candidatePages, buildPlan } from "./topicPlan";
 
+import { PageBriefDialog, type BriefCache } from "./PageBriefDialog";
+
 type Plan = ReturnType<typeof buildPlan>;
 type Cluster = Plan["topics"][number];
 type Props = {
@@ -37,10 +39,27 @@ function month(n: number) {
   });
 }
 
+type OpenBrief = { onBrief: (id: number) => void };
+function BriefButton({
+  page,
+  onBrief,
+}: OpenBrief & { page: { id: number; keyword: string } }) {
+  return (
+    <Btn
+      size="sm"
+      aria-label={"Brief · " + page.keyword}
+      onClick={() => onBrief(page.id)}
+    >
+      Brief
+    </Btn>
+  );
+}
+
 function PageRow({
+  onBrief,
   page,
   pillar,
-}: {
+}: OpenBrief & {
   page: Cluster["pillar"];
   pillar: boolean;
 }) {
@@ -72,12 +91,19 @@ function PageRow({
           </details>
         )}
       </div>
-      <b title="Opportunity score">{page.score}</b>
+      <div className="pb-open">
+        <b title="Opportunity score">{page.score}</b>
+        <BriefButton page={page} onBrief={onBrief} />
+      </div>
     </div>
   );
 }
 
-function Topic({ topic, first }: { topic: Cluster; first: boolean }) {
+function Topic({
+  topic,
+  first,
+  onBrief,
+}: OpenBrief & { topic: Cluster; first: boolean }) {
   const { pillar, supports } = topic;
   return (
     <details className="tm-topic" open={first}>
@@ -85,9 +111,9 @@ function Topic({ topic, first }: { topic: Cluster; first: boolean }) {
         <strong>{pillar.keyword}</strong> · {1 + supports.length}{" "}
         {supports.length ? "pages" : "page"}
       </summary>
-      <PageRow page={pillar} pillar />
+      <PageRow onBrief={onBrief} page={pillar} pillar />
       {supports.map((page) => (
-        <PageRow key={page.id} page={page} pillar={false} />
+        <PageRow onBrief={onBrief} key={page.id} page={page} pillar={false} />
       ))}
       {supports.length > 0 && (
         <details className="tm-links">
@@ -107,7 +133,7 @@ function Topic({ topic, first }: { topic: Cluster; first: boolean }) {
   );
 }
 
-function Calendar({ plan }: { plan: Plan }) {
+function Calendar({ plan, onBrief }: OpenBrief & { plan: Plan }) {
   if (!plan.calendar.length)
     return (
       <p>
@@ -130,6 +156,7 @@ function Calendar({ plan }: { plan: Plan }) {
               {actions[task.action]}
               {task.prepare && " · Prepare in " + month(task.prepare)}
             </span>
+            <BriefButton page={task} onBrief={onBrief} />
           </div>
         </div>
       ))}
@@ -138,6 +165,8 @@ function Calendar({ plan }: { plan: Plan }) {
 }
 
 export function TopicMapDialog({ projectId, snapshot, rows, onBack }: Props) {
+  const [briefId, setBriefId] = useState<number | null>(null);
+  const [cache, setCache] = useState<BriefCache>(new Map());
   const [weekly, setWeekly] = useState(2);
   const [start, setStart] = useState(snapshot.asOf);
   const [view, setView] = useState("topics");
@@ -169,6 +198,18 @@ export function TopicMapDialog({ projectId, snapshot, rows, onBack }: Props) {
     keywords.length <= 50 &&
     keywords.every((k) => k.length <= 256);
   const links = plan.topics.reduce((count, t) => count + t.links.length, 0);
+  if (briefId !== null)
+    return (
+      <PageBriefDialog
+        plan={plan}
+        id={briefId}
+        cache={cache}
+        setCache={setCache}
+        snapshot={snapshot}
+        projectId={projectId}
+        onBack={() => setBriefId(null)}
+      />
+    );
   return (
     <GlassDialog
       title="Topical map"
@@ -263,6 +304,7 @@ export function TopicMapDialog({ projectId, snapshot, rows, onBack }: Props) {
             </p>
             {plan.topics.map((topic, i) => (
               <Topic
+                onBrief={setBriefId}
                 key={plan.method + topic.pillar.id}
                 topic={topic}
                 first={i === 0}
@@ -300,7 +342,7 @@ export function TopicMapDialog({ projectId, snapshot, rows, onBack }: Props) {
               before its supporting pages. Dates are suggestions only.
             </p>
             {validDate ? (
-              <Calendar plan={plan} />
+              <Calendar onBrief={setBriefId} plan={plan} />
             ) : (
               <p role="alert">
                 Choose a start date on or after {snapshot.asOf}.

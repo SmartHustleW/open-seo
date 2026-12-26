@@ -27,7 +27,12 @@ beforeAll(async () => {
  `);
 });
 afterAll(() => client.close());
-const project = { id: "a", locationCode: 2826, languageCode: "en" };
+const project = {
+  id: "a",
+  domain: "example.org",
+  locationCode: 2826,
+  languageCode: "en",
+};
 it("joins metrics on project, country, language and keyword even without a GSC grant", async () => {
   getPerformance.mockRejectedValueOnce(new GscNotConnectedError("a"));
   const result = await opportunitySnapshot(project);
