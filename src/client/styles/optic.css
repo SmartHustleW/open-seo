@@ -3980,3 +3980,11 @@ textarea.o-input:not([data-slot]) {
     min-height: 40px;
   }
 }
+
+.ads-plan .o-dialog-main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 4px;
+  margin: -4px;
+}

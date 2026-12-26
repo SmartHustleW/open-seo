@@ -3,6 +3,7 @@ import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import { formatLocationLabel } from "@/shared/keyword-locations";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
 import type { SearchTab } from "@/client/features/search-tabs/types";
+import { AdsPlanner } from "./AdsPlanner";
 import { OverviewPanel } from "./OverviewPanel";
 import {
   ConfirmAction,
@@ -96,6 +97,7 @@ export function KeywordResearchLayout({
           ) : (
             <PageHead
               title="Keyword Research"
+              actions={<AdsPlanner projectId={projectId} />}
               description="Find keyword ideas, how often people search for them, and who ranks today."
             />
           )
