@@ -19,6 +19,11 @@ import { SelectionDock } from "./SelectionDock";
 import { StartPanels } from "./StartPanels";
 import { LoadingPanels, NoResults, ResearchError } from "./States";
 
+const OpportunityDialog = lazy(() =>
+  import("../opportunities/OpportunityDialog").then((module) => ({
+    default: module.OpportunityDialog,
+  })),
+);
 const TrendsDialog = lazy(() =>
   import("../trends/TrendsDialog").then((module) => ({
     default: module.TrendsDialog,
@@ -52,6 +57,7 @@ export function KeywordResearchLayout({
   onResearch,
   onShowRecentSearches,
 }: Props) {
+  const [opportunitiesOpen, setOpportunitiesOpen] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -105,16 +111,26 @@ export function KeywordResearchLayout({
             <PageHead
               title="Keyword Research"
               actions={
-                <>
+                <div className="ko-actions">
                   <button
                     type="button"
                     className="o-btn o-btn-secondary o-sm"
+                    onClick={() => setOpportunitiesOpen(true)}
+                  >
+                    Opportunities
+                  </button>
+                  <button
+                    type="button"
+                    className="o-btn o-btn-secondary o-sm"
+                    aria-label="Google Trends"
                     onClick={() => setTrendsOpen(true)}
                   >
-                    Google Trends
+                    <span>
+                      <span className="ko-provider">Google </span>Trends
+                    </span>
                   </button>
                   <AdsPlanner projectId={projectId} />
-                </>
+                </div>
               }
               description="Find keyword ideas, how often people search for them, and who ranks today."
             />
@@ -129,6 +145,15 @@ export function KeywordResearchLayout({
           <StartPanels controller={controller} projectId={projectId} />
         )}
       </PageFrame>
+      {opportunitiesOpen && (
+        <Suspense fallback={null}>
+          <OpportunityDialog
+            key={projectId}
+            projectId={projectId}
+            onClose={() => setOpportunitiesOpen(false)}
+          />
+        </Suspense>
+      )}
       {trendsOpen ? (
         <Suspense fallback={null}>
           <TrendsDialog

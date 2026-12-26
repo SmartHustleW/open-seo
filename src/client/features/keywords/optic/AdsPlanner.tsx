@@ -137,8 +137,14 @@ export function AdsPlanner({ projectId }: { projectId: string }) {
   if (!available.data) return null;
   return (
     <>
-      <Btn size="sm" onClick={() => setOpen(true)}>
-        Google Ads planner
+      <Btn
+        aria-label="Google Ads planner"
+        size="sm"
+        onClick={() => setOpen(true)}
+      >
+        <span>
+          <span className="ko-provider">Google </span>Ads planner
+        </span>
       </Btn>
       {open && (
         <PlannerDialog projectId={projectId} onClose={() => setOpen(false)} />
