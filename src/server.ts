@@ -301,6 +301,12 @@ export default {
           await import("@/server/features/audit/services/scheduledSiteAudits");
         await runScheduledSiteAudits();
       }),
+      withPgClient(async () => {
+        if (getAuthMode(env.AUTH_MODE) !== "password") return;
+        const { runEmdashAgent } =
+          await import("@/server/features/keywords/services/emdashAgent");
+        await runEmdashAgent();
+      }),
       withPgClient(() => runScheduledRankChecks(env)),
       withPgClient(async () => {
         const { runScheduledLocalChecks } =

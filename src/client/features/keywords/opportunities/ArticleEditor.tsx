@@ -10,7 +10,7 @@ import { generateArticle } from "@/serverFunctions/article";
 import { articleRequest } from "@/shared/article";
 import type { PageDraft } from "@/shared/page-brief";
 import type { Context, Language } from "./pageBrief";
-import type { Snapshot } from "./scoring";
+import type { DraftScope } from "./articleHistory";
 import {
   articleLimit,
   articleMarkdown,
@@ -23,7 +23,7 @@ import { ArticleChecks } from "./ArticleChecks";
 
 type Props = {
   projectId: string;
-  snapshot: Snapshot;
+  snapshot: DraftScope;
   ctx: Context;
   draft: PageDraft;
   language: Language;

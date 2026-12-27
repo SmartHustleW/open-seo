@@ -21,6 +21,27 @@ function contains(text: string, term: string) {
     ? text.includes(term)
     : text.includes(" " + term + " ");
 }
+type Traffic = { clicks: number; impressions: number } | null;
+export function trafficFlags({
+  prior,
+  recent,
+}: {
+  prior: Traffic;
+  recent: Traffic;
+}) {
+  const decline = !!(
+    prior &&
+    recent &&
+    prior.clicks >= 20 &&
+    recent.clicks <= prior.clicks * 0.8
+  );
+  const low = !!(
+    recent &&
+    recent.impressions >= 100 &&
+    recent.clicks / recent.impressions < 0.01
+  );
+  return { decline, low };
+}
 function metrics(rows: GscSearchAnalyticsRow[]) {
   return new Map(
     rows.flatMap((r) => {
@@ -159,17 +180,7 @@ export function analyzeEmdash(
     const age = a.updatedAt
       ? Math.floor((Date.parse(today) - Date.parse(a.updatedAt)) / 86400000)
       : null;
-    const decline = !!(
-      prior &&
-      recent &&
-      prior.clicks >= 20 &&
-      recent.clicks <= prior.clicks * 0.8
-    );
-    const low = !!(
-      recent &&
-      recent.impressions >= 100 &&
-      recent.clicks / recent.impressions < 0.01
-    );
+    const { decline, low } = trafficFlags({ prior, recent });
     const stale = age !== null && age >= 365;
     const reasons = [
       ...(decline ? ["Clicks down ≥20%"] : []),

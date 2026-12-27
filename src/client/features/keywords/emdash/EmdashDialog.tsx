@@ -1,3 +1,4 @@
+import { AgentDialog } from "./AgentDialog";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Btn, ConfirmAction, GlassDialog } from "@/client/components/optic";
@@ -51,6 +52,11 @@ function Reader({
     onSettled: () => select(null),
   });
   const [again, setAgain] = useState(false);
+  const [agent, showAgent] = useState(false);
+  if (agent)
+    return (
+      <AgentDialog projectId={projectId} onBack={() => showAgent(false)} />
+    );
   return (
     <GlassDialog
       title="EmDash content"
@@ -79,6 +85,12 @@ function Reader({
       }
     >
       <div className="ko-body tm-body">
+        <div className="tm-bar">
+          <strong>Live report</strong>
+          <Btn size="sm" onClick={() => showAgent(true)}>
+            Daily agent
+          </Btn>
+        </div>
         {ai.isError && (
           <p role="alert">
             Review failed. Check model access and credits before trying again.
@@ -137,6 +149,7 @@ const errors = {
 };
 export default function EmdashDialog(props: Props) {
   const { projectId, onClose } = props;
+  const [agent, showAgent] = useState(false);
   const request = useQuery({
     queryKey: ["emdash-index", projectId],
     queryFn: () => loadEmdashReport({ data: { projectId } }),
@@ -148,6 +161,10 @@ export default function EmdashDialog(props: Props) {
   });
   const sync = () => void request.refetch();
   const data = request.data;
+  if (agent)
+    return (
+      <AgentDialog projectId={projectId} onBack={() => showAgent(false)} />
+    );
   if (!request.isFetching && !request.isError && data?.status === "ready")
     return (
       <Reader
@@ -174,11 +191,15 @@ export default function EmdashDialog(props: Props) {
             Reading published pages and comparing Search Console data…
           </p>
         ) : (
-          <p role="alert">
-            {data && data.status !== "ready"
-              ? errors[data.status]
-              : errors.unavailable}
-          </p>
+          <>
+            {" "}
+            <Btn onClick={() => showAgent(true)}>Daily agent</Btn>
+            <p role="alert">
+              {data && data.status !== "ready"
+                ? errors[data.status]
+                : errors.unavailable}
+            </p>
+          </>
         )}
       </div>
     </GlassDialog>

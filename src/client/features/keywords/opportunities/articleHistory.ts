@@ -15,9 +15,13 @@ const historySchema = z
   )
   .max(5);
 type History = z.infer<typeof historySchema>;
+export type DraftScope = {
+  draftOwner: string;
+  market: Pick<Snapshot["market"], "locationCode" | "languageCode">;
+};
 export function articleKey(
   projectId: string,
-  { draftOwner, market }: Pick<Snapshot, "draftOwner" | "market">,
+  { draftOwner, market }: DraftScope,
   ctx: Pick<Context, "keyword" | "url">,
   language: Language,
 ) {
