@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { reviewOpportunity } from "./opportunityReview";
+import { reviewOpportunity, reviewEmdash } from "./opportunityReview";
 
 const { admission, bill, generate } = vi.hoisted(() => ({
   admission: vi.fn(
@@ -83,4 +83,54 @@ it("never calls a model or charges when admission fails", async () => {
   );
   expect(generate).not.toHaveBeenCalled();
   expect(bill).not.toHaveBeenCalled();
+});
+it("limits EmDash review context to the page outline, queries, signals and market", async () => {
+  const fields = {
+    title: "First lesson",
+    headings: ["Equipment"],
+    queries: ["what to bring"],
+    reasons: ["CTR below 1%"],
+  };
+  const page = {
+    ...fields,
+    url: "https://example.com",
+    body: "Private full body",
+  };
+  const output = {
+    intent: "Learn",
+    nextStep: "Add checklist",
+    check: "Confirm gear list",
+  };
+  generate.mockImplementationOnce(
+    async ({
+      prompt,
+      onStepFinish,
+      maxRetries,
+    }: {
+      prompt: string;
+      onStepFinish: (step: object) => Promise<void>;
+      maxRetries: number;
+    }) => {
+      expect(JSON.parse(prompt)).toEqual({
+        ...fields,
+        language: "en",
+        locationCode: 2840,
+      });
+      expect(maxRetries).toBe(0);
+      await onStepFinish({});
+      return { output };
+    },
+  );
+  expect(await reviewEmdash(project, customer, page)).toEqual(output);
+  expect(bill).toHaveBeenCalledExactlyOnceWith(
+    { ...customer, projectId: "a" },
+    [
+      {
+        provider: "openrouter",
+        creditFeature: "agent",
+        operation: "keyword_emdash_review",
+        costUsd: 0.02,
+      },
+    ],
+  );
 });

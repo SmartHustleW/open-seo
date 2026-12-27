@@ -20,6 +20,7 @@ type Target = Pick<SendDraft, "provider" | "site" | "mapping">;
 
 async function config(
   ctx: Context,
+  readOnly = false,
 ): Promise<{ target: Target; authorization: string } | null> {
   if (
     !hasOrgPermission(ctx.role, { integration: ["manage"] }) ||
@@ -37,6 +38,7 @@ async function config(
     return null;
   const site = new URL(address).href.replace(/\/+$/, "");
   const provider = (await env("OPENSEO_CMS_PROVIDER")) ?? "emdash";
+  if (readOnly && provider !== "emdash") return null;
   if (provider === "wordpress") {
     const user = await env("WORDPRESS_USER");
     const password = await env("WORDPRESS_APP_PASSWORD");
@@ -48,7 +50,9 @@ async function config(
     };
   }
   if (provider !== "emdash") return null;
-  const token = await env("EMDASH_TOKEN");
+  const token =
+    (readOnly ? await env("EMDASH_READ_TOKEN") : undefined) ??
+    (await env("EMDASH_TOKEN"));
   const result = mappingSchema.safeParse({
     collection: (await env("EMDASH_COLLECTION")) ?? defaultMapping.collection,
     title: (await env("EMDASH_TITLE_FIELD")) ?? defaultMapping.title,
@@ -60,6 +64,10 @@ async function config(
     authorization: "Bearer " + token,
   };
 }
+export function emdashReader(ctx: Context) {
+  return config(ctx, true);
+}
+
 export async function cmsDestination(ctx: Context) {
   return (await config(ctx))?.target ?? null;
 }

@@ -19,6 +19,7 @@ import { SelectionDock } from "./SelectionDock";
 import { StartPanels } from "./StartPanels";
 import { LoadingPanels, NoResults, ResearchError } from "./States";
 
+const EmdashDialog = lazy(() => import("../emdash/EmdashDialog"));
 const OpportunityDialog = lazy(() =>
   import("../opportunities/OpportunityDialog").then((module) => ({
     default: module.OpportunityDialog,
@@ -58,6 +59,7 @@ export function KeywordResearchLayout({
   onShowRecentSearches,
 }: Props) {
   const [opportunitiesOpen, setOpportunitiesOpen] = useState(false);
+  const [emdashOpen, setEmdashOpen] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -129,6 +131,13 @@ export function KeywordResearchLayout({
                       <span className="ko-provider">Google </span>Trends
                     </span>
                   </button>
+                  <button
+                    type="button"
+                    className="o-btn o-btn-secondary o-sm"
+                    onClick={() => setEmdashOpen(true)}
+                  >
+                    EmDash
+                  </button>
                   <AdsPlanner projectId={projectId} />
                 </div>
               }
@@ -151,6 +160,15 @@ export function KeywordResearchLayout({
             key={projectId}
             projectId={projectId}
             onClose={() => setOpportunitiesOpen(false)}
+          />
+        </Suspense>
+      )}
+      {emdashOpen && (
+        <Suspense fallback={null}>
+          <EmdashDialog
+            key={projectId}
+            projectId={projectId}
+            onClose={() => setEmdashOpen(false)}
           />
         </Suspense>
       )}
