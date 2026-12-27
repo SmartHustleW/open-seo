@@ -4,13 +4,13 @@ import { safeHttpUrl } from "@/shared/safe-url";
 import { normalizeKeyword } from "@/shared/keyword-text";
 import type { PageDraft } from "@/shared/page-brief";
 import type { articleResponse } from "@/shared/article";
-import type { Language } from "./pageBrief";
+import type { BriefRequest } from "./page-brief";
 
 export const articleLimit = 40000;
 const oneLine = (s: string) => s.replace(/[\p{Cc}\p{Cf}\s]+/gu, " ").trim();
 export function composeArticle(
   draft: PageDraft,
-  language: Language,
+  language: BriefRequest["language"],
   generated?: z.infer<typeof articleResponse>,
 ) {
   const todo = (en: string, zh: string) =>
@@ -58,7 +58,7 @@ function parseLine(line: string) {
     invalid: invalid || /[<>]|https?:\/\/|www\./i.test(content),
   };
 }
-function paragraphs(text: string) {
+export function paragraphs(text: string) {
   return text.split(/\r?\n/).map((raw, index) => {
     const parsed = parseLine(raw);
     const heading = parsed.content.match(/^(#{1,3})\s+/)?.[1] ?? "";

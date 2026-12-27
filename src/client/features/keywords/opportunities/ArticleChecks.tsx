@@ -1,5 +1,5 @@
 import { Checkbox } from "@/client/components/optic";
-import type { reviewArticle } from "./articleReview";
+import type { reviewArticle } from "@/shared/articleReview";
 
 type Props = {
   result: ReturnType<typeof reviewArticle>;

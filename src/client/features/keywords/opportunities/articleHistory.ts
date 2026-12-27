@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { normalizeKeyword } from "@/shared/keyword-text";
-import { articleLimit } from "./articleReview";
+import { articleLimit } from "@/shared/articleReview";
 import type { Language, Context } from "./pageBrief";
 import type { Snapshot } from "./scoring";
 

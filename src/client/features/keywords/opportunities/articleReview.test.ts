@@ -3,7 +3,7 @@ import {
   composeArticle,
   reviewArticle,
   articleMarkdown,
-} from "./articleReview";
+} from "@/shared/articleReview";
 import { articleKey } from "./articleHistory";
 import { localDraft, type Context } from "./pageBrief";
 const ctx: Context = {

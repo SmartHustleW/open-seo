@@ -16,8 +16,9 @@ import {
   articleMarkdown,
   composeArticle,
   reviewArticle,
-} from "./articleReview";
+} from "@/shared/articleReview";
 import { articleKey, loadHistory, changeHistory } from "./articleHistory";
+import { ArticleDelivery } from "./ArticleDelivery";
 import { ArticleChecks } from "./ArticleChecks";
 
 type Props = {
@@ -54,6 +55,7 @@ export function ArticleEditor({
     () => session ?? history?.[0]?.text ?? composeArticle(draft, language),
   );
   const [reference, setReference] = useState("");
+  const [delivery, setDelivery] = useState(false);
   const [tab, setTab] = useState("write");
   const [message, setMessage] = useState("");
   const [approved, setApproved] = useState(false);
@@ -116,6 +118,19 @@ export function ArticleEditor({
       setMessage(error instanceof Error ? error.message : "Unable to save.");
     }
   }
+  if (delivery)
+    return (
+      <ArticleDelivery
+        text={text}
+        storageKey={key}
+        ctx={ctx}
+        draft={draft}
+        reviewed={reviewed}
+        language={language}
+        projectId={projectId}
+        onBack={() => setDelivery(false)}
+      />
+    );
   const busy = ai.isPending;
   const saved = history?.[0]?.text === text;
   return (
@@ -162,6 +177,9 @@ export function ArticleEditor({
             onChange={setTab}
           />
           <div className="ko-actions">
+            <Btn size="sm" onClick={() => setDelivery(true)}>
+              Delivery
+            </Btn>
             <Btn
               size="sm"
               disabled={
@@ -195,22 +213,7 @@ export function ArticleEditor({
             editor kept your text.
           </p>
         )}
-        <div className="tm-counts">
-          {[
-            [result.score === null ? "—" : result.score + "%", "Term coverage"],
-            [result.pending.length, "Placeholders"],
-            [
-              result.claims.filter((c) => !c.urls.length).length,
-              "Need sources",
-            ],
-            [result.duplicates.length, "Repeats"],
-          ].map(([value, label]) => (
-            <div key={label}>
-              <strong>{value}</strong>
-              {label}
-            </div>
-          ))}
-        </div>
+        <ArticleCounts result={result} />
         {tab === "write" && (
           <>
             {proposal !== null ? (
@@ -347,5 +350,27 @@ export function ArticleEditor({
         </ConfirmAction>
       )}
     </GlassDialog>
+  );
+}
+
+function ArticleCounts({
+  result,
+}: {
+  result: ReturnType<typeof reviewArticle>;
+}) {
+  return (
+    <div className="tm-counts">
+      {[
+        [result.score === null ? "—" : result.score + "%", "Term coverage"],
+        [result.pending.length, "Placeholders"],
+        [result.claims.filter((c) => !c.urls.length).length, "Need sources"],
+        [result.duplicates.length, "Repeats"],
+      ].map(([value, label]) => (
+        <div key={label}>
+          <strong>{value}</strong>
+          {label}
+        </div>
+      ))}
+    </div>
   );
 }
