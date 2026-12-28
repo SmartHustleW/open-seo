@@ -96,7 +96,9 @@ export function AuthenticatedAppLayout({
   const seoApiKeyStatusError =
     shouldCheckSeoApiKeyStatus && seoApiKeyStatusQuery.isError;
 
-  React.useEffect(() => {
+  // Decide before paint so the setup banner cannot flash above the page
+  // for one frame while the modal opens on a missing API key.
+  React.useLayoutEffect(() => {
     if (!shouldCheckSeoApiKeyStatus) {
       setShowMissingSeoApiKeyModal(false);
       return;
