@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { useState } from "react";
 import { revalidateLogic } from "@tanstack/react-form";
 import { z } from "zod";
@@ -54,10 +55,8 @@ const setupSchema = (keyOnGateway: boolean) =>
     );
 
 const PROBLEM_COPY: Record<AnalyticsSetupProblem, string> = {
-  [AnalyticsSetupProblem.HostRejected]:
-    "OpenSEO can't reach that address. Use your instance's public https address.",
-  [AnalyticsSetupProblem.SelfHostedUnavailable]:
-    "This OpenSEO install can connect Plausible Cloud only.",
+  [AnalyticsSetupProblem.HostRejected]: `${BRAND_NAME} can't reach that address. Use your instance's public https address.`,
+  [AnalyticsSetupProblem.SelfHostedUnavailable]: `This ${BRAND_NAME} install can connect Plausible Cloud only.`,
   // Plausible answers the same way for a wrong key and a site it can't read.
   [AnalyticsSetupProblem.KeyRejected]:
     "Plausible rejected this key for that site. Check the domain matches the site in Plausible and the key is a Stats API key.",

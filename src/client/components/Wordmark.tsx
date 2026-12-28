@@ -1,6 +1,7 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { cn } from "cn";
-import wordmarkBlackUrl from "@/client/assets/openseo-wordmark-black.png";
-import wordmarkWhiteUrl from "@/client/assets/openseo-wordmark-white.png";
+import wordmarkBlackUrl from "@/client/branding/wordmark-light.svg?no-inline";
+import wordmarkWhiteUrl from "@/client/branding/wordmark-dark.svg?no-inline";
 
 export const WORDMARK_SRC = {
   black: wordmarkBlackUrl,
@@ -31,13 +32,13 @@ export const wordmarkPreloadLinks = [
 ];
 
 /**
- * The OpenSEO wordmark in both shades, switched in CSS by `data-theme`.
+ * The product wordmark in both shades, switched in CSS by `data-theme`.
  * Rendering both keeps the other shade loaded so switching themes never flashes
  * the wrong one, and matches both preload links above.
  */
 export function Wordmark({
   className,
-  alt = "OpenSEO",
+  alt = BRAND_NAME,
 }: {
   className?: string;
   alt?: string;

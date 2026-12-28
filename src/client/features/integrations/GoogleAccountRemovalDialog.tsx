@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
@@ -68,8 +69,8 @@ export function GoogleAccountRemovalDialog({
       title="Remove Google account?"
       description={
         <>
-          This removes the account’s {name} connection from OpenSEO. You can
-          reconnect it anytime.
+          This removes the account’s {name} connection from {BRAND_NAME}. You
+          can reconnect it anytime.
         </>
       }
       busy={removal.isPending}

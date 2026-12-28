@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { ONE_CLICK_INSTALLS } from "./agentInstalls";
 import { btnClass, CopyButton } from "@/client/components/optic";
@@ -10,8 +11,7 @@ import { captureClientEvent } from "@/client/lib/posthog";
 
 export const AGENT_SETUP_DOCS_URL = "https://openseo.so/docs/agent-setup";
 
-export const AGENT_SETUP_DESCRIPTION =
-  "Copy the setup prompt and paste it into your agent. It configures OpenSEO for you.";
+export const AGENT_SETUP_DESCRIPTION = `Copy the setup prompt and paste it into your agent. It configures ${BRAND_NAME} for you.`;
 
 export function AgentSetupPanel({ prompt }: { prompt: string }) {
   return (

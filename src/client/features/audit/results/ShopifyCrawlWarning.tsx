@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -178,7 +179,7 @@ export function ShopifyCrawlWarning({
           Shopify rate-limits crawlers it hasn't authorized, so parts of this
           report are missing.
           {canStoreCrawlerAccess
-            ? " If you own this store, authorizing OpenSEO takes about a minute."
+            ? ` If you own this store, authorizing ${BRAND_NAME} takes about a minute.`
             : null}
         </p>
       )}

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import {
   CaretLeftIcon,
@@ -79,7 +80,7 @@ export function WrappedDeck({
   const site = (deck.project.domain ?? deck.project.name)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-");
-  const filename = `openseo-wrapped-${site}-${index + 1}-${kind}.png`;
+  const filename = `${BRAND_NAME.toLowerCase()}-wrapped-${site}-${index + 1}-${kind}.png`;
 
   const go = useCallback(
     (step: -1 | 1) =>

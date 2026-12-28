@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { useState, type ReactNode } from "react";
 import { revalidateLogic } from "@tanstack/react-form";
 import { z } from "zod";
@@ -44,10 +45,8 @@ const credentialsSchema = (keyOnGateway: boolean) =>
     });
 
 const PROBLEM_COPY: Record<AnalyticsSetupProblem, string> = {
-  [AnalyticsSetupProblem.HostRejected]:
-    "OpenSEO can't reach that address. Use your instance's public https address.",
-  [AnalyticsSetupProblem.SelfHostedUnavailable]:
-    "This OpenSEO install can connect PostHog Cloud only.",
+  [AnalyticsSetupProblem.HostRejected]: `${BRAND_NAME} can't reach that address. Use your instance's public https address.`,
+  [AnalyticsSetupProblem.SelfHostedUnavailable]: `This ${BRAND_NAME} install can connect PostHog Cloud only.`,
   [AnalyticsSetupProblem.KeyRejected]:
     "PostHog rejected this key. Check that it can read projects and run queries.",
   [AnalyticsSetupProblem.PlanRequired]:

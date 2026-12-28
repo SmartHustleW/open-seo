@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { canWorkInProjects } from "@/lib/org-permissions";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -168,14 +169,14 @@ function ConsentRequest({
         setError("Authorization response did not include a redirect URL.");
       }
     } catch {
-      setError("We couldn't reach OpenSEO. Please try again.");
+      setError(`We couldn't reach ${BRAND_NAME}. Please try again.`);
     }
     setPendingAction(null);
   }
 
   return (
     <AuthPageCard
-      title={`Allow ${request.clientName ?? "this app"} to access your OpenSEO account?`}
+      title={`Allow ${request.clientName ?? "this app"} to access your ${BRAND_NAME} account?`}
       footer={showPrompt ? <ConsentStarterPrompt /> : null}
     >
       <div className="flex items-center gap-3">

@@ -1,3 +1,4 @@
+import { Wordmark } from "@/client/components/Wordmark";
 import { useReadOnly } from "@/client/features/team/readOnly";
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
@@ -95,7 +96,9 @@ export function AuthenticatedAppLayout({
   const seoApiKeyStatusError =
     shouldCheckSeoApiKeyStatus && seoApiKeyStatusQuery.isError;
 
-  React.useEffect(() => {
+  // Decide before paint so the setup banner cannot flash above the page
+  // for one frame while the modal opens on a missing API key.
+  React.useLayoutEffect(() => {
     if (!shouldCheckSeoApiKeyStatus) {
       setShowMissingSeoApiKeyModal(false);
       return;
@@ -204,8 +207,8 @@ function MobileTopBar({ ready }: { ready: boolean }) {
       >
         <SidebarSimpleIcon aria-hidden />
       </button>
-      <Link to="/" className="ml-1 font-semibold text-foreground">
-        OpenSEO
+      <Link to="/" className="ml-1 flex items-center">
+        <Wordmark className="h-5" />
       </Link>
       {ready && isMobile && (
         <div className="ml-auto">

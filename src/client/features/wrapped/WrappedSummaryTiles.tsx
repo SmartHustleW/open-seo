@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import type { ReactNode } from "react";
 import { fmtCompact, fmtInt } from "@/client/components/optic";
 import { Spark } from "@/client/features/wrapped/wrappedCharts";
@@ -67,7 +68,7 @@ export function SummaryTiles({ deck }: { deck: WrappedDeckData }) {
     tiles.push(
       <Tile
         key="activity"
-        label="Actions in OpenSEO"
+        label={`Actions in ${BRAND_NAME}`}
         value={fmtInt(activityTotal(activity))}
         spark={weeklyActivity(activity, deck.period)}
       />,
