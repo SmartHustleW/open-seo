@@ -293,7 +293,7 @@ export default {
       console.error("[cron] Stale-audit reconcile failed:", err);
     }
     // Scope a per-request Postgres client for the cron run (no-op in D1 mode).
-    // The cron itself calls no provider: it starts Workflows, each carrying
+    // Hosted trackers start Workflows, each carrying
     // the organization that owns the tracker, which every gateway call the
     // run makes names (gateway-attribution.ts).
     const checks = await Promise.allSettled([
@@ -301,6 +301,12 @@ export default {
         const { runScheduledSiteAudits } =
           await import("@/server/features/audit/services/scheduledSiteAudits");
         await runScheduledSiteAudits();
+      }),
+      withPgClient(async () => {
+        if (getAuthMode(env.AUTH_MODE) !== "password") return;
+        const { runEmdashAgent } =
+          await import("@/server/features/keywords/services/emdashAgent");
+        await runEmdashAgent();
       }),
       withPgClient(() => runScheduledRankChecks(env)),
       withPgClient(async () => {
@@ -312,6 +318,12 @@ export default {
         const { runScheduledAiVisibility } =
           await import("@/server/features/ai-visibility/services/scheduledAiVisibility");
         await runScheduledAiVisibility();
+      }),
+      withPgClient(async () => {
+        if (getAuthMode(env.AUTH_MODE) !== "password") return;
+        const { scanEditorialQueues } =
+          await import("@/server/features/editorial/dailyScan");
+        await scanEditorialQueues();
       }),
       withPgClient(() => sendFirstAuditEmails()),
       import("@/server/features/notifications/searchNotifications").then(

@@ -36,9 +36,15 @@ const RELATED_ROW_LIMIT = 10;
 export const getSearchPerformanceReport = createServerFn({ method: "POST" })
   .middleware(requireProjectRead)
   .validator(searchPerformanceInputSchema)
-  .handler(({ data, context }) =>
-    loadSearchPerformanceReport({ ...data, projectId: context.projectId }),
-  );
+  .handler(async ({ data, context }) => {
+    const result = await loadSearchPerformanceReport({
+      ...data,
+      projectId: context.projectId,
+    });
+    return result.connected
+      ? { ...result, queueOwner: context.userId }
+      : result;
+  });
 
 /**
  * Opportunities (queries whose best-ranking page falls in the requested
@@ -75,10 +81,14 @@ export const getSearchPerformanceOpportunities = createServerFn({
         rowLimit: GSC_API_MAX_ROW_LIMIT,
       });
 
-      return buildStrikingDistanceRows(queryPages.rows, {
-        minPosition: data.minPosition,
-        maxPosition: data.maxPosition,
-      });
+      return {
+        property: queryPages.siteUrl,
+        range: { startDate, endDate },
+        ...buildStrikingDistanceRows(queryPages.rows, {
+          minPosition: data.minPosition,
+          maxPosition: data.maxPosition,
+        }),
+      };
     });
   });
 

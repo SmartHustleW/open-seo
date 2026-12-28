@@ -23,11 +23,12 @@ import type { KeywordResearchControllerState } from "@/client/features/keywords/
 import { SkeletonRows, Spinner } from "@/client/components/optic";
 import { normalizeKeyword } from "@/shared/keyword-text";
 
-// Most suggestions are the site's own topics, so only Search Console's are named.
+// Keep the default site topics unlabeled.
 const REASON_NOTES: Record<KeywordSuggestionReason, string | null> = {
   [KeywordSuggestionReason.CloseToTopThree]: "Close to top 3",
   [KeywordSuggestionReason.CloseToPageOne]: "Close to page 1",
   [KeywordSuggestionReason.FromYourSite]: null,
+  [KeywordSuggestionReason.SavedKeyword]: "Saved keyword",
 };
 
 const EXAMPLES = [

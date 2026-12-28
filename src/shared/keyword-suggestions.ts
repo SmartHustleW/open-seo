@@ -6,4 +6,16 @@ export enum KeywordSuggestionReason {
   CloseToPageOne = "close_to_page_one",
   /** The project's saved topics, from website setup or a generation. */
   FromYourSite = "from_your_site",
+  SavedKeyword = "saved_keyword",
 }
+
+// Only sources that can be read without incurring research charges belong here.
+export const seedSourceIds = ["gsc", "topics", "saved"] as const;
+export type SeedSourceId = (typeof seedSourceIds)[number];
+export const seedSourceStates = [
+  "ready",
+  "empty",
+  "disconnected",
+  "rate_limited",
+  "unavailable",
+] as const;

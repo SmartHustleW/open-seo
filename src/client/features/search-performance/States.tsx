@@ -7,6 +7,7 @@ import {
 import { cssVars, Spinner, PreviewSlot } from "@/client/components/optic";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import type { SearchPerformanceTab } from "@/types/schemas/search-performance";
+import { ClickBreakdownLoading } from "./ClickBreakdown";
 import { ChangesGrid } from "./WhatMoved";
 import { LoadingTable } from "./tableParts";
 
@@ -50,6 +51,7 @@ export function LoadingPanels({
             </div>
             <span className="o-ghost sp-chart-ghost" />
           </div>
+          <ClickBreakdownLoading />
         </PreviewSlot>
       </section>
       <section className="o-panel o-thick o-cast sp-moved" aria-hidden>

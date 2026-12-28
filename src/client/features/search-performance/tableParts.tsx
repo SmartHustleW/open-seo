@@ -187,20 +187,22 @@ export function LoadingTable({
   if (tab === "striking")
     return (
       <>
-        <p className="sp-tab-note" role="status">
+        <p className="sp-tab-note sp-research-head" role="status">
           <span className="o-sr">
             Loading opportunities from Search Console
           </span>
-          <span className="o-ghost" style={{ width: 320, marginBlock: 4 }} />
+          <span className="o-ghost" style={{ width: "65%", marginBlock: 4 }} />
         </p>
-        <DataGrid
-          label="Opportunities"
-          columns={opportunityColumns()}
-          rows={[]}
-          getRowId={(row) => row.query}
-          loading={10}
-          selection={{ selected: new Set(), onChange: () => {} }}
-        />
+        <div className="sp-research-grid">
+          <DataGrid
+            label="Opportunities"
+            columns={opportunityColumns()}
+            rows={[]}
+            getRowId={(row) => row.query}
+            loading={10}
+            selection={{ selected: new Set(), onChange: () => {} }}
+          />
+        </div>
       </>
     );
   const dimension = tab === "queries" ? "query" : "page";

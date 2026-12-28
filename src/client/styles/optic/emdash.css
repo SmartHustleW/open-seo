@@ -1,0 +1,83 @@
+.em-nav,
+.em-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.em-nav button,
+.em-card {
+  background: var(--o-slab);
+  border: 1px solid var(--o-slab-edge);
+  border-radius: var(--o-r-ctl);
+  padding: 10px;
+}
+.em-nav button {
+  text-align: left;
+  cursor: pointer;
+  color: var(--o-ink-2);
+}
+.em-nav button:hover,
+.em-nav button[aria-pressed="true"] {
+  border-color: var(--o-info);
+  color: var(--o-info);
+}
+.em-nav strong,
+.em-metrics strong {
+  display: block;
+  font-size: 19px;
+  color: var(--o-ink);
+}
+.em-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  padding: 16px;
+}
+.em-card b,
+.em-card a {
+  color: var(--o-info);
+}
+.em-card a:hover {
+  text-decoration: underline;
+}
+.em-card details {
+  min-width: 0;
+  flex: 1 1 140px;
+}
+.em-card .tm-bar > strong {
+  font-size: 15px;
+}
+.em-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  color: var(--o-ink-2);
+  font-size: 12px;
+  border-block: 1px solid var(--o-slab-edge);
+  padding-block: 9px;
+  margin-block: 3px;
+}
+.em-metrics strong {
+  font-size: 14px;
+}
+.em-info p {
+  margin-top: 4px;
+}
+@media (max-width: 600px) {
+  .em-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .em-nav button {
+    padding: 6px 10px;
+  }
+  .em-nav strong {
+    font-size: 16px;
+  }
+  .em-card {
+    padding: 10px;
+  }
+  .em-metrics {
+    grid-template-columns: 1fr 1.35fr 1fr;
+  }
+  .em-metrics strong {
+    font-size: 12px;
+  }
+}

@@ -34,7 +34,8 @@ describe("research_keywords", () => {
 
   it("returns metric rows without the monthly trend array", async () => {
     mocks.research.mockResolvedValue({
-      source: "labs",
+      source: "blended",
+      providers: { ideas: "dataforseo_labs", metrics: "dataforseo_labs" },
       usedFallback: false,
       rows: [
         {
@@ -59,7 +60,8 @@ describe("research_keywords", () => {
         seed: "seo mcp",
         ok: true,
         rowCount: 1,
-        source: "labs",
+        source: "blended",
+        providers: { ideas: "dataforseo_labs", metrics: "dataforseo_labs" },
         usedFallback: false,
         rows: [
           {

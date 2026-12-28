@@ -1,3 +1,4 @@
+import type { AuditDocument } from "./document-collector";
 /**
  * Shared types for the site audit system.
  */
@@ -126,6 +127,7 @@ export interface LighthouseResult {
  * step state.
  */
 export interface CrawledPageResult {
+  document?: AuditDocument;
   id: string;
   url: string;
   statusCode: number;

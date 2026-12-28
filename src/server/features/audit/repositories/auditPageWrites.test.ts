@@ -76,15 +76,35 @@ it("saves a retried or repeated page once, with its last values, within D1's par
 
   await insertCrawledBatch(
     "audit",
-    ids.map((id) => page(id, "first")),
+    ids.map((id) => ({
+      ...page(id, "first"),
+      document: {
+        body: "sample",
+        fingerprint: "first",
+        truncated: false,
+        partialLinks: false,
+        partialSchema: false,
+        items: Array.from({ length: 20 }, () => ({
+          kind: "heading",
+          label: "Sample",
+          target: null,
+        })),
+      },
+    })),
     [],
   );
+  expect(
+    (await sqlite.execute("select * from audit_documents")).rows,
+  ).toHaveLength(4);
   await insertCrawledBatch(
     "audit",
     [...ids.map((id) => page(id, "retry")), page("a", "last")],
     [],
   );
 
+  expect(
+    (await sqlite.execute("select * from audit_documents")).rows,
+  ).toHaveLength(0);
   expect(Math.max(...statementSizes)).toBeLessThanOrEqual(100);
   expect(
     await testDb

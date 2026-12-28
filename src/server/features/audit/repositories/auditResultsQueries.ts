@@ -203,6 +203,8 @@ export async function listAuditPages(
         redirectUrl: auditPages.redirectUrl,
         title: auditPages.title,
         metaDescription: auditPages.metaDescription,
+        canonicalUrl: auditPages.canonicalUrl,
+        headerCanonicalUrl: auditPages.headerCanonicalUrl,
         h1Count: auditPages.h1Count,
         wordCount: auditPages.wordCount,
         imagesTotal: auditPages.imagesTotal,

@@ -7,38 +7,38 @@ app = "openseo-internal"
 primary_region = "ord"
 
 [build]
-  dockerfile = "deploy/fly/Dockerfile"
+dockerfile = "deploy/fly/Dockerfile"
 
 [env]
-  PORT = "3001"
-  CLOUDFLARE_INCLUDE_PROCESS_ENV = "true"
-  BETTER_AUTH_URL = "https://openseo-internal.fly.dev"
-  ALLOWED_HOST = "openseo-internal.fly.dev"
-  OPENSEO_TELEMETRY_DISABLED = "1"
+PORT = "3001"
+CLOUDFLARE_INCLUDE_PROCESS_ENV = "true"
+BETTER_AUTH_URL = "https://openseo-internal.fly.dev"
+ALLOWED_HOST = "openseo-internal.fly.dev"
+OPENSEO_TELEMETRY_DISABLED = "1"
 
 # Local D1 database, KV and other Workers state. Only state/: the build
 # writes .wrangler/deploy/ into the image, which a mount there would hide.
 [mounts]
-  source = "openseo_data"
-  destination = "/app/.wrangler/state"
-  initial_size = "1gb"
+source = "openseo_data"
+destination = "/app/.wrangler/state"
+initial_size = "1gb"
 
 [http_service]
-  internal_port = 3001
-  force_https = true
-  # Scheduled audits, rank checks and AI visibility need the app running.
-  auto_stop_machines = "off"
-  auto_start_machines = true
-  min_machines_running = 1
+internal_port = 3001
+force_https = true
+# Scheduled audits, rank checks and AI visibility need the app running.
+auto_stop_machines = "off"
+auto_start_machines = true
+min_machines_running = 1
 
-  [[http_service.checks]]
-    grace_period = "120s"
-    interval = "30s"
-    timeout = "10s"
-    method = "GET"
-    path = "/api/health"
+[[http_service.checks]]
+grace_period = "120s"
+interval = "30s"
+timeout = "10s"
+method = "GET"
+path = "/api/health"
 
 # Smallest size that runs steadily: the app uses about 1 GB at idle.
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "2gb"
+size = "shared-cpu-1x"
+memory = "2gb"

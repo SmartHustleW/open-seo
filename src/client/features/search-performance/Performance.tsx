@@ -10,6 +10,7 @@ import {
   type Totals,
 } from "./metrics";
 import { formatPeriod } from "./chartMath";
+import { ClickBreakdown } from "./ClickBreakdown";
 import { PerformanceChart } from "./PerformanceChart";
 import type { Report } from "./SearchPerformanceColumns";
 
@@ -194,6 +195,9 @@ export function Performance({
           />
         )}
       </div>
+      {compare && !noData ? (
+        <ClickBreakdown totals={totals} prevTotals={prevTotals} />
+      ) : null}
     </>
   );
 }

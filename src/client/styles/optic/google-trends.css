@@ -1,0 +1,162 @@
+.gt-dialog .o-dialog-main {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  margin: -4px;
+}
+.gt-body,
+.gt-compare {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.gt-body h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.gt-body p {
+  color: var(--o-ink-2);
+  line-height: 1.5;
+}
+.gt-body p[role="alert"] {
+  color: var(--o-bad);
+}
+.gt-line,
+.gt-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gt-line {
+  justify-content: space-between;
+}
+.gt-line > span {
+  color: var(--o-ink-2);
+}
+.gt-chart,
+.gt-season,
+.gt-compare {
+  border: 1px solid var(--o-slab-edge);
+  border-radius: var(--o-r-ctl);
+  padding: 16px;
+  background: var(--o-slab);
+}
+.gt-chart svg {
+  width: 100%;
+  height: 148px;
+  display: block;
+  margin: 8px 0;
+}
+.gt-chart .gt-line:last-child {
+  font-size: 12px;
+}
+.gt-season p {
+  margin-top: 6px;
+}
+.gt-series {
+  display: grid;
+  gap: 4px;
+}
+.gt-series button,
+.gt-region {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 10px minmax(0, 1fr) auto 76px;
+  padding: 10px;
+  text-align: left;
+  border-radius: var(--o-r-ctl);
+}
+.gt-series button {
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.gt-series button[aria-pressed="true"],
+.gt-series button:hover {
+  background: var(--o-slab);
+  border-color: var(--o-slab-edge);
+}
+.gt-series b,
+.gt-region b {
+  text-align: right;
+}
+.gt-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.gt-region {
+  grid-template-columns: 2fr 3fr 32px;
+  padding: 2px;
+}
+.gt-track,
+.gt-track span {
+  display: block;
+  height: 7px;
+  border-radius: 5px;
+  background: var(--o-slab-edge);
+}
+.gt-track span {
+  background: var(--o-info);
+}
+.gt-options .o-btn {
+  white-space: normal;
+  height: auto;
+  min-height: 32px;
+  max-width: 100%;
+}
+.gt-body summary {
+  cursor: pointer;
+}
+.gt-values,
+.gt-stats,
+.gt-inputs {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.gt-values {
+  margin-top: 10px;
+  max-height: 190px;
+  overflow: auto;
+}
+.gt-inputs {
+  grid-template-columns: minmax(0, 1fr) 125px auto;
+  align-items: end;
+}
+.gt-inputs label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.gt-inputs input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .gt-series button {
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    gap: 5px 8px;
+  }
+  .gt-series strong {
+    grid-column: 2/-1;
+  }
+  .gt-series button > span:nth-child(3) {
+    grid-column: 2;
+  }
+  .gt-inputs {
+    grid-template-columns: 1fr auto;
+  }
+  .gt-inputs label:first-child {
+    grid-column: 1/-1;
+  }
+  .gt-chart,
+  .gt-season,
+  .gt-compare {
+    padding: 12px;
+  }
+}
