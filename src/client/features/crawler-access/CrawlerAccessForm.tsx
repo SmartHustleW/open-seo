@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { useId } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -151,7 +152,7 @@ export function CrawlerAccessForm({
               label="Signature"
               secret
               placeholder="sig1=:...:"
-              hint="Shopify also shows a Signature-Agent value. You don't need to paste it: OpenSEO sends it with every request."
+              hint={`Shopify also shows a Signature-Agent value. You don't need to paste it: ${BRAND_NAME} sends it with every request.`}
             />
           )}
         </form.AppField>

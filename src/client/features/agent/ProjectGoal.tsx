@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -269,8 +270,8 @@ export function AgentWelcome({
                 Set your SEO goal for <span>{site}</span>
               </h2>
               <p>
-                OpenSEO Agent will suggest what to do next to rank higher on
-                Google and get cited in AI answers.
+                {BRAND_NAME} Agent will suggest what to do next to rank higher
+                on Google and get cited in AI answers.
               </p>
             </header>
             <div className="agent-goal-suggestions">

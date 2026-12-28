@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { createRoot } from "react-dom/client";
 import { IconContext } from "@phosphor-icons/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -46,7 +47,7 @@ function WidgetBody({ host }: { host: WidgetHost }) {
       {!snapshot && !host.error ? (
         <div role="status" aria-busy="true" className="space-y-3">
           <span className="text-sm text-muted-foreground">
-            Loading OpenSEO results…
+            Loading {BRAND_NAME} results…
           </span>
           <Skeleton className="h-10" />
           <Skeleton className="h-24" />
@@ -79,14 +80,14 @@ function McpWidget() {
   return (
     <main className="space-y-4 p-4">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-        <span className="font-medium">OpenSEO</span>
+        <span className="font-medium">{BRAND_NAME}</span>
         {appUrl && (
           <Button
             variant="ghost"
             disabled={!host.isConnected || host.busy}
             onClick={() => host.open(appUrl)}
           >
-            Open in OpenSEO
+            Open in {BRAND_NAME}
             <ArrowSquareOutIcon />
           </Button>
         )}

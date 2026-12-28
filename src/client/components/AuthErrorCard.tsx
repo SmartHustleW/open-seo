@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { useEffect, type ReactNode } from "react";
 import { ShieldWarningIcon } from "@phosphor-icons/react";
 import {
@@ -94,7 +95,7 @@ function AuthConfigErrorCard({ message, onRetry }: CardProps) {
       ) : null}
       {clientAuthMode === "everyapp" ? (
         <p>
-          OpenSEO runs behind an Every App gateway, which signs people in.
+          {BRAND_NAME} runs behind an Every App gateway, which signs people in.
           Install it with <code>pnpm everyapp install</code> so it gets the
           gateway&apos;s identity keys, and open it through the gateway.
         </p>

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { BRAND_NAME } from "@/shared/branding";
 import {
   ClientOnly,
   HeadContent,
@@ -45,7 +46,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       {
-        title: "OpenSEO",
+        title: BRAND_NAME,
       },
       {
         charSet: "utf-8",
@@ -103,6 +104,12 @@ export const Route = createRootRoute({
         href: "/favicon-16x16.png",
       },
       { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+      {
+        rel: "icon",
+        type: "image/svg+xml",
+        sizes: "any",
+        href: "/megaseo.svg",
+      },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
     scripts: [],

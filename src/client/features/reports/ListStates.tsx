@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { Link } from "@tanstack/react-router";
 import {
   CopyIcon,
@@ -76,7 +77,7 @@ export function ReportsStart({ projectId }: { projectId: string }) {
         </div>
         <p className="o-rp-lede">
           Reports come from the agent you already use, like Claude Code, Codex
-          or ChatGPT, once it is connected to OpenSEO.
+          or ChatGPT, once it is connected to {BRAND_NAME}.
         </p>
         <div className="o-rp-actions">
           <Link className="o-btn o-btn-primary" to="/ai">

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import {
   TerminalWindowIcon,
   ClipboardTextIcon,
@@ -41,7 +42,7 @@ export const setupSteps: {
   {
     id: "mcp",
     label: "Connect your AI agent",
-    detail: "Use OpenSEO inside Claude or your favorite agent.",
+    detail: `Use ${BRAND_NAME} inside Claude or your favorite agent.`,
     icon: TerminalWindowIcon,
     skipLabel: "Skip for now",
   },

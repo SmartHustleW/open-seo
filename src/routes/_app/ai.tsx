@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAppAccountQueries";
@@ -78,7 +79,7 @@ function AiPage() {
           Settings
         </Link>
       }
-      description="The most powerful way to use OpenSEO is through the AI agent you already use. Set it up once, then ask it anything."
+      description={`The most powerful way to use ${BRAND_NAME} is through the AI agent you already use. Set it up once, then ask it anything.`}
       nav={
         <NavSeg label="Agent setup sections">
           <Link
@@ -138,7 +139,7 @@ function AgentSetup() {
     <>
       <Section
         title="Connect your agent"
-        description="Paste the setup prompt into your agent to connect OpenSEO and install its SEO skills. It will guide you through any manual steps."
+        description={`Paste the setup prompt into your agent to connect ${BRAND_NAME} and install its SEO skills. It will guide you through any manual steps.`}
         footer={<CoachTip />}
       >
         <div className="o-ws-agent-setup">

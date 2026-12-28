@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import type { ReactNode } from "react";
 import { type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { GoogleGlyph } from "@/client/features/gsc/GoogleGlyph";
@@ -72,7 +73,7 @@ export function GoogleProjectEmptyState({
         <p className="o-ws-gcard-desc">
           {hasGrant
             ? description
-            : `Read-only. Brings this project’s ${name} data into OpenSEO.`}
+            : `Read-only. Brings this project’s ${name} data into ${BRAND_NAME}.`}
         </p>
         <div className="o-ws-gcard-actions">
           {children}

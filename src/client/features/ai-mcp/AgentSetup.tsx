@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { useEffect, useEffectEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
@@ -41,7 +42,8 @@ export function AgentSetup({
         <>
           <h1 className="o-ob-title">Connect your agent</h1>
           <p className="o-ob-lede">
-            When connected to OpenSEO, your agent can perform complex SEO tasks.
+            When connected to {BRAND_NAME}, your agent can perform complex SEO
+            tasks.
           </p>
           <AgentSetupPanel
             prompt={getAgentSetupPrompt(window.location.origin)}

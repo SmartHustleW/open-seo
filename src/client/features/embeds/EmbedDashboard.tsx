@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/shared/branding";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { PageFrame, PageHead } from "@/client/components/optic";
 import { EMBED_LABELS, EmbedWidget, type EmbedPage } from "@/shared/embeds";
@@ -25,7 +26,7 @@ export function EmbedDashboard({ page }: { page: EmbedPage }) {
                 <span className="truncate">{page.domain}</span>
               ) : undefined
             }
-            title={single ? EMBED_LABELS[single] : (page.domain ?? "OpenSEO")}
+            title={single ? EMBED_LABELS[single] : (page.domain ?? BRAND_NAME)}
             actions={
               <button
                 type="button"
