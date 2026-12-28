@@ -123,7 +123,7 @@ export function ScopeBar({
 }: {
   search: SearchPerformanceSearch;
   /** The loaded report: its dates, countries and brand split. */
-  report: Report | undefined;
+  report: Omit<Report, "queueOwner"> | undefined;
   fetching: boolean;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {

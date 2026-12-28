@@ -24,8 +24,46 @@ describe("get_suggested_keywords", () => {
     getSuggestions.mockResolvedValue({
       suggestions: [],
       canGenerate: false,
+      sourceReports: [],
       searchConsoleConnected: true,
     });
+  });
+
+  it("rejects empty selections, duplicates and billable provider names", () => {
+    const schema = getSuggestedKeywordsTool.config.inputSchema.sources;
+    for (const input of [
+      [],
+      ["gsc", "gsc"],
+      ["dataforseo_ads"],
+      ["google_ads"],
+    ]) {
+      expect(schema.safeParse(input).success).toBe(false);
+    }
+  });
+
+  it("reports a skipped GSC source without a reconnect prompt", async () => {
+    getSuggestions.mockResolvedValue({
+      suggestions: [],
+      canGenerate: false,
+      searchConsoleConnected: null,
+      sourceReports: [{ source: "saved", state: "empty", contributed: 0 }],
+    });
+    const result = await getSuggestedKeywordsTool.handler(
+      { projectId: "project_1", sources: ["saved"] },
+      makeToolContext(),
+    );
+    expect(getSuggestions).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "project_1" }),
+      ["saved"],
+    );
+    expect(textContent(result)).not.toContain("connect");
+    expect(textContent(result)).not.toContain("research_project_website");
+    expect(result.structuredContent).toMatchObject({
+      sourceReports: [{ source: "saved", state: "empty" }],
+    });
+    getSuggestedKeywordsTool.config.outputSchema.parse(
+      result.structuredContent,
+    );
   });
 
   it("lists suggestions as research_keywords seeds", async () => {
@@ -34,9 +72,11 @@ describe("get_suggested_keywords", () => {
         {
           keyword: "jeep lease",
           reason: KeywordSuggestionReason.CloseToTopThree,
+          sources: ["gsc"],
         },
       ],
       canGenerate: false,
+      sourceReports: [],
       searchConsoleConnected: true,
     });
 
@@ -52,6 +92,7 @@ describe("get_suggested_keywords", () => {
         {
           keyword: "jeep lease",
           reason: KeywordSuggestionReason.CloseToTopThree,
+          sources: ["gsc"],
         },
       ],
     });
@@ -61,6 +102,7 @@ describe("get_suggested_keywords", () => {
     getSuggestions.mockResolvedValue({
       suggestions: [],
       canGenerate: true,
+      sourceReports: [],
       searchConsoleConnected: true,
     });
 
@@ -78,6 +120,7 @@ describe("get_suggested_keywords", () => {
     getSuggestions.mockResolvedValue({
       suggestions: [],
       canGenerate: false,
+      sourceReports: [],
       searchConsoleConnected: false,
     });
 

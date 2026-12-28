@@ -1,3 +1,4 @@
+import { readDocuments } from "../repositories/auditDocuments";
 import type { z } from "zod";
 import { AuditRepository } from "@/server/features/audit/repositories/AuditRepository";
 import {
@@ -132,6 +133,7 @@ async function getIssues(
 }
 
 export const AuditResultsService = {
+  getDocuments: readDocuments,
   getSummary,
   getPages,
   getIssues,

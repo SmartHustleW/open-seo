@@ -16,6 +16,7 @@ import type { DetailSelection } from "./searchPerformanceQueries";
  * control in the panel head; views without queries show pages only.
  */
 export function Results({
+  projectId,
   stale,
   hasQueries,
   showPosition,
@@ -39,6 +40,7 @@ export function Results({
   onExport,
   exporting,
 }: {
+  projectId: string;
   /** The previous filters' data is on screen while the next loads. */
   stale: boolean;
   hasQueries: boolean;
@@ -161,6 +163,7 @@ export function Results({
       </header>
       {tab === "striking" ? (
         <Opportunities
+          projectId={projectId}
           query={opportunitiesQuery}
           positionRange={positionRange}
           onResetPositionRange={onResetPositionRange}

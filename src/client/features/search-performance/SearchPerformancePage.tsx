@@ -1,13 +1,10 @@
-import { useReadOnly } from "@/client/features/team/readOnly";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   PageFrame,
   ResultPreview,
-  PageHead,
   usePageShortcuts,
 } from "@/client/components/optic";
-import { GoogleGlyph } from "@/client/features/gsc/GoogleGlyph";
+import { InsightsHead } from "./InsightsHead";
 import {
   effectiveSearchScope,
   isDefaultOpportunityPositionRange,
@@ -34,43 +31,29 @@ import {
 } from "./searchPerformanceQueries";
 import { LoadingPanels, NoData, ReportError } from "./States";
 import { OpportunityDock } from "./OpportunityDock";
+import { AgentQueueProvider } from "./AgentQueue";
 import { WhatMoved } from "./WhatMoved";
 
-/** "acme.com" for "sc-domain:acme.com" or "https://www.acme.com/", or a
- *  formatted platform label such as "YouTube · @handle". */
-function propertyLabel(property: string) {
-  return property
-    .replace(/^sc-domain:/, "")
-    .replace(/^sc-creator-profile:/, "")
-    .replace(/^https?:\/\//, "")
-    .replace(/\/$/, "");
+function reportView(search: SearchPerformanceSearch) {
+  const type = search.type ?? "web";
+  const scope = effectiveSearchScope(type, search.scope);
+  const hasQueries = searchSupportsQueries(type, scope);
+  const showPosition = searchSupportsPosition(type, scope);
+  const isGenerativeAi = scope === "generativeAi";
+  const tab: SearchPerformanceTab = hasQueries
+    ? (search.tab ?? "striking")
+    : "pages";
+  const page = search.page ?? 1;
+  const pageSize = search.size ?? SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE;
+  return {
+    hasQueries,
+    showPosition,
+    isGenerativeAi,
+    tab,
+    page,
+    pageSize,
+  };
 }
-
-function PropertyLink({
-  projectId,
-  property,
-  title,
-}: {
-  projectId: string;
-  property: string;
-  title: string | null;
-}) {
-  if (useReadOnly())
-    return <span className="sp-property-name">{propertyLabel(property)}</span>;
-  return (
-    <Link
-      className="o-btn o-btn-quiet o-sm sp-property"
-      to="/p/$projectId/settings/integrations"
-      params={{ projectId }}
-      title={`${title ?? property}: change the Search Console property`}
-    >
-      <GoogleGlyph className="sp-glyph" />
-      <span className="sp-property-name">{propertyLabel(property)}</span>
-      <span className="sp-property-change">Change</span>
-    </Link>
-  );
-}
-
 /**
  * GSC Insights in the Optic finish: the four numbers against the previous
  * period and their daily chart, what moved, then where to act (Opportunities)
@@ -86,16 +69,8 @@ export function SearchPerformancePage({
   search: SearchPerformanceSearch;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {
-  const type = search.type ?? "web";
-  const scope = effectiveSearchScope(type, search.scope);
-  const hasQueries = searchSupportsQueries(type, scope);
-  const showPosition = searchSupportsPosition(type, scope);
-  const isGenerativeAi = scope === "generativeAi";
-  const tab: SearchPerformanceTab = hasQueries
-    ? (search.tab ?? "striking")
-    : "pages";
-  const page = search.page ?? 1;
-  const pageSize = search.size ?? SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE;
+  const { hasQueries, showPosition, isGenerativeAi, tab, page, pageSize } =
+    reportView(search);
   const { minPos, maxPos } = search;
   const filterInput = useReportFilters(search);
   const positionRange = useMemo(
@@ -181,11 +156,7 @@ export function SearchPerformancePage({
   };
 
   const resetPositionRange = () =>
-    onSearchChange({
-      page: undefined,
-      minPos: undefined,
-      maxPos: undefined,
-    });
+    onSearchChange({ page: undefined, minPos: undefined, maxPos: undefined });
 
   const clearFilters = () =>
     onSearchChange({
@@ -215,22 +186,14 @@ export function SearchPerformancePage({
       pending={reportQuery.isPending}
     />
   ) : null;
-  return (
+  const content = (
     <div className="o-area-search-performance sp-root">
       <PageFrame
         head={
-          <PageHead
-            title="Search Console"
-            description="See which searches bring people to your site and where your pages rank on Google."
-            actions={
-              property ? (
-                <PropertyLink
-                  projectId={projectId}
-                  property={property}
-                  title={propertyTitle}
-                />
-              ) : null
-            }
+          <InsightsHead
+            projectId={projectId}
+            property={property}
+            propertyTitle={propertyTitle}
           />
         }
         band={
@@ -338,6 +301,7 @@ export function SearchPerformancePage({
                   onOpen={setDetail}
                 />
                 <Results
+                  projectId={projectId}
                   stale={stale}
                   hasQueries={hasQueries}
                   showPosition={showPosition}
@@ -376,6 +340,7 @@ export function SearchPerformancePage({
       <DetailDrawer
         projectId={projectId}
         selection={detail}
+        opportunities={opportunities}
         filterInput={filterInput}
         hasQueries={hasQueries}
         showPosition={showPosition}
@@ -387,5 +352,14 @@ export function SearchPerformancePage({
         onClose={() => setDetail(null)}
       />
     </div>
+  );
+  return (
+    <AgentQueueProvider
+      projectId={projectId}
+      owner={!notConnected ? connected?.queueOwner : undefined}
+      property={propertyTitle ?? undefined}
+    >
+      {content}
+    </AgentQueueProvider>
   );
 }

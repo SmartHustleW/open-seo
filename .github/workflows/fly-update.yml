@@ -1,69 +1,89 @@
-# Keeps the Fly.io deployment (fly.toml) current with every-app/open-seo:
-# merges upstream main into this fork's main inside the runner (nothing is
-# pushed back), then deploys when the merged source differs from what Fly runs.
-# Needs the repository secret FLY_API_TOKEN (fly tokens create deploy -a openseo-internal).
-name: Update Fly deployment
-
+name: Review upstream and deploy Fly
 on:
   schedule:
-    # 09:00 UTC on the 1st of each month, early morning in the US.
     - cron: "0 9 1 * *"
   workflow_dispatch:
     inputs:
-      force:
-        description: Deploy even if the source is unchanged
+      operation:
+        description: Check upstream or deploy the tested main commit
+        type: choice
+        options: [check, deploy]
+        default: check
+      backup_confirmed:
+        description: I verified a current backup of the Fly volume
         type: boolean
         default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: fly-update
   cancel-in-progress: false
 
-permissions:
-  contents: read
-
 jobs:
-  deploy:
-    if: github.repository == 'SmartHustleW/open-seo'
+  check:
+    if: github.repository == 'SmartHustleW/open-seo' && github.ref == 'refs/heads/main' && inputs.operation != 'deploy'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-      FLY_APP: openseo-internal
+    permissions:
+      contents: read
+      pull-requests: write
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
-
-      - name: Merge upstream main
-        id: merge
+          persist-credentials: false
+      - name: Compare upstream without running its code
+        id: compare
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch https://github.com/every-app/open-seo.git main
-          if ! git merge --no-edit FETCH_HEAD; then
-            echo "::error::Upstream changes conflict with this fork's changes. Merge every-app/open-seo main into main by hand."
-            exit 1
+          git fetch --no-tags https://github.com/every-app/open-seo.git refs/heads/main
+          bash scripts/check-upstream.sh FETCH_HEAD
+      - name: Open or reuse a draft upstream PR
+        if: steps.compare.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/pulls"
+          url=$(gh api "$api?state=open&base=main&head=every-app:main" --jq '.[0].html_url // empty')
+          if [ -z "$url" ]; then
+            url=$(gh api "$api" --method POST -f head=every-app:main -f head_repo=open-seo -f base=main \
+              -F draft=true -F maintainer_can_modify=false -f title="Review monthly OpenSEO update" \
+              -f body="Review the current upstream head, resolve conflicts on an integration branch and run CI on the merged tree. Check both database migrations, keyword research, Search Console and EmDash before merging. Fly requires a separate manual deployment. See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID for the original comparison." \
+              --jq .html_url) || {
+                echo "::error::GitHub rejected the cross-fork PR. Follow the integration branch steps in docs/UPSTREAM_SYNC.md."
+                exit 1
+              }
           fi
-          echo "label=src-$(git rev-parse --short=12 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
-          echo "upstream=$(git rev-parse --short FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+          echo "$url" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-
-      - name: Check what Fly runs
-        id: current
+  deploy:
+    if: github.repository == 'SmartHustleW/open-seo' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require backup and successful main CI for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP_CONFIRMED: ${{ inputs.backup_confirmed }}
         run: |
-          tag=$(flyctl image show -a "$FLY_APP" --json | jq -r '.[0].Tag' || true)
-          echo "Fly runs image tag: ${tag}"
-          if [ "${{ inputs.force }}" != "true" ] && [ "$tag" = "${{ steps.merge.outputs.label }}" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Already running ${{ steps.merge.outputs.label }}; nothing to deploy."
-          fi
-
-      - name: Deploy
-        if: steps.current.outputs.skip != 'true'
-        timeout-minutes: 30
-        run: |
-          echo "Deploying upstream ${{ steps.merge.outputs.upstream }} as ${{ steps.merge.outputs.label }}"
-          # Build on this runner: Fly's remote builder stalled on this image.
-          flyctl deploy --local-only --ha=false --image-label "${{ steps.merge.outputs.label }}"
+          test "$BACKUP_CONFIRMED" = true || { echo "::error::Verify the Fly volume backup before deploying."; exit 1; }
+          api="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs"
+          result=$(gh api "$api?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0].conclusion')
+          test "$result" = success || { echo "::error::No successful main CI run for $GITHUB_SHA."; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa
+      - name: Reject outdated dispatches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Build and deploy the reviewed commit
+        timeout-minutes: 35
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --app openseo-internal --local-only --ha=false --image-label "src-$GITHUB_SHA"

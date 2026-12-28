@@ -1,0 +1,33 @@
+.cd-fields,
+.cd-fields label,
+.cd-fields section {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.cd-fields .o-input {
+  width: 100%;
+  min-width: 0;
+}
+.cd-fields textarea.o-input {
+  height: auto;
+  resize: vertical;
+  padding: 10px;
+}
+.cd-fields section {
+  border: 1px solid var(--o-slab-edge);
+  background: var(--o-slab);
+  border-radius: var(--o-r-ctl);
+  padding: 14px;
+}
+.cd-fields h3,
+.cd-fields summary {
+  font-weight: 600;
+  color: var(--o-info);
+}
+.cd-fields summary {
+  cursor: pointer;
+}
+.cd-fields details p {
+  margin-top: 8px;
+}

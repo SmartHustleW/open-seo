@@ -22,11 +22,20 @@ const cachedKeywordRowSchema = z.object({
   ]),
 });
 
+const providerSchema = z.enum(["dataforseo_ads", "dataforseo_labs"]);
+export const keywordProvidersSchema = z.looseObject({
+  ideas: providerSchema,
+  // Volume, trend, CPC and ad competition can come from a local lookup.
+  metrics: providerSchema,
+});
+
 export const keywordResultSchema = z.object({
   rows: z.array(cachedKeywordRowSchema),
   source: z.enum(["related", "suggestions", "ideas", "google_ads", "blended"]),
   usedFallback: z.boolean(),
   partial: z.boolean().optional(),
+  // Older entries lack attribution. Never repeat a paid lookup just to add it.
+  providers: keywordProvidersSchema.optional(),
 });
 
 // v5 blends suggestions and ideas. Never restore v4 collapsed variants.

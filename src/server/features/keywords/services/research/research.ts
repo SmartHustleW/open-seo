@@ -37,17 +37,11 @@ import {
   MIN_NON_SEED_FOR_AUTO,
   countNonSeedKeywords,
   partialResult,
+  researchProviders,
   type KeywordMode,
   type KeywordSource,
-  type ResearchSource,
+  type ResearchResult,
 } from "./selection";
-
-type ResearchResult = {
-  rows: KeywordResearchRow[];
-  source: ResearchSource;
-  usedFallback: boolean;
-  partial?: boolean;
-};
 
 async function fetchRowsFromSource(
   source: KeywordSource,
@@ -274,13 +268,13 @@ export async function research(
   billingCustomer: BillingCustomerContext,
   creditFeature?: CreditFeature,
   onPreview?: (rows: KeywordResearchRow[]) => void,
-): Promise<ResearchResult> {
+) {
   let preview = onPreview;
   function showFirst(rows: KeywordResearchRow[]) {
     preview?.(rows);
     preview = undefined;
   }
-  return timeSearch(
+  const result = await timeSearch(
     "results",
     input.locationName ? "local_keywords" : "keywords",
     () =>
@@ -291,6 +285,10 @@ export async function research(
         onPreview ? showFirst : undefined,
       ),
   );
+  return {
+    ...result,
+    providers: researchProviders(result.source, input.locationName),
+  };
 }
 
 async function loadResearch(

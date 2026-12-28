@@ -125,7 +125,8 @@ export async function keywordResearchQueryFn(
     });
     return { ...cached.result, rankingMarket: response.rankingMarket };
   }
-  if ("rows" in response) return { ...response, rankingMarket: undefined };
+  if ("rows" in response)
+    return { ...response, partial: undefined, rankingMarket: undefined };
   if ("preview" in response)
     onPreview?.(response.preview, response.rankingMarket);
   const previewMs =

@@ -13,8 +13,8 @@ const FEATURES = [
   },
   {
     icon: ArrowsDownUpIcon,
-    title: "What moved",
-    text: "The queries and pages that gained or lost the most clicks.",
+    title: "SEO Intelligence",
+    text: "See how impressions and CTR changed clicks for each query and page.",
   },
   {
     icon: TargetIcon,

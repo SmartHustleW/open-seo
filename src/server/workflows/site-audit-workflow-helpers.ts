@@ -4,6 +4,10 @@ import type { CrawledPageResult } from "@/server/lib/audit/types";
 import type { RenderedPage } from "@/server/lib/audit/rendered-page";
 import type { PageFetchClass } from "@/shared/audit-fetch-class";
 import { deterministicAuditRowId, sha256Hex } from "@/server/lib/audit/ids";
+import {
+  auditSample,
+  collectForAudit,
+} from "@/server/lib/audit/document-collector";
 import { normalizeUrl } from "@/server/lib/audit/url-utils";
 import type { CrawlThrottle } from "@/server/lib/audit/crawl-throttle";
 import { publicFetch } from "@/server/lib/public-fetch";
@@ -295,7 +299,19 @@ export async function crawlPage(
     // a static import would evaluate it in every isolate's baseline heap,
     // not just when an audit actually crawls.
     const { analyzeHtml } = await import("@/server/lib/audit/page-analyzer");
-    const analysis = analyzeHtml(body, url, statusCode, responseTimeMs);
+    const collector = collectForAudit(
+      url,
+      statusCode,
+      xRobotsTag,
+      response.headers,
+    );
+    const analysis = analyzeHtml(
+      body,
+      url,
+      statusCode,
+      responseTimeMs,
+      collector,
+    );
     // Rendered HTML can still be the loading shell (a weak render), so the
     // same check applies whether or not the page was rendered.
     const javascriptShell = analysis.javascriptShell === true;
@@ -316,6 +332,12 @@ export async function crawlPage(
       statusCode,
       fetchClass,
       redirectUrl: null,
+      document: await auditSample(
+        collector,
+        analysis,
+        headerCanonicalUrl,
+        body,
+      ),
       title: analysis.title,
       metaDescription: analysis.metaDescription,
       canonicalUrl: analysis.canonical

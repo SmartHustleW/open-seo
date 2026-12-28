@@ -1,3 +1,4 @@
+import { ResearchActions } from "./ResearchActions";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { useRef, type ReactNode } from "react";
@@ -85,7 +86,7 @@ export function KeywordResearchLayout({
               )
             }
             actions={
-              controller.hasSearched && (
+              controller.hasSearched ? (
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm"
@@ -95,6 +96,8 @@ export function KeywordResearchLayout({
                   <ClockCounterClockwiseIcon aria-hidden />
                   Recent searches
                 </button>
+              ) : (
+                <ResearchActions projectId={projectId} />
               )
             }
           />
